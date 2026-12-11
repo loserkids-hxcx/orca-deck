@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8" />
+  <title>Dial do Orca</title>
+  <link rel="stylesheet" href="pi.css" />
+</head>
+<body>
+  <div class="pi-wrap">
+    <div class="card">
+      <div class="card-title">Conexão</div>
+      <div class="status-box" id="conn-status">Conectando…</div>
+    </div>
+    <form id="pi-form" class="card" onsubmit="return false">
+      <div class="card-title">Dial do Orca</div>
+      <div class="row">
+        <label for="preset">Função</label>
+        <select id="preset" name="preset"></select>
+      </div>
+      <div class="status-box" id="summary">—</div>
+      <div class="mode-section" id="custom">
+        <div class="row"><label for="label">Rótulo</label><input type="text" id="label" name="label" maxlength="13" /></div>
+        <div class="row"><label for="leftKeys">Girar ←</label><input type="text" id="leftKeys" name="leftKeys" /></div>
+        <div class="row"><label for="rightKeys">Girar →</label><input type="text" id="rightKeys" name="rightKeys" /></div>
+        <div class="row"><label for="pushKeys">Apertar</label><input type="text" id="pushKeys" name="pushKeys" /></div>
+      </div>
+      <div class="hint">Para mostrar cotas no Dial, use a ação <b>Cota de Uso</b> no slot do Dial.</div>
+    </form>
+  </div>
+  <script src="catalog.js"></script>
+  <script src="common.js"></script>
+  <script>
+    const cat = window.ORCA_CATALOG || {};
+    const os = OrcaPI.IS_MAC ? "mac" : "win";
+    const sel = document.getElementById("preset");
+    for (const p of cat.dialPresets || []) {
+      const o = document.createElement("option");
+      o.value = p.id;
+      o.textContent = p.label;
+      sel.appendChild(o);
+    }
+    sel.appendChild(Object.assign(document.createElement("option"), { value: "custom", textContent: "Personalizado" }));
+    ["leftKeys", "rightKeys", "pushKeys"].forEach((id) => OrcaPI.bindCapture(document.getElementById(id)));
+
+    function refresh() {
+      const id = sel.value || "worktrees";
+      const p = (cat.dialPresets || []).find((x) => x.id === id);
+      document.getElementById("custom").classList.toggle("on", id === "custom");
+      document.getElementById("summary").innerHTML = p
+        ? `← <span class="kbd">${p[os].left}</span> &nbsp; → <span class="kbd">${p[os].right}</span> &nbsp; ● <span class="kbd">${p[os].push}</span> ${p.pushLabel}`
+        : "Defina as teclas abaixo";
+    }
+    sel.addEventListener("change", refresh);
+    OrcaPI.init({ onFormFilled: refresh });
+    if (!sel.value) sel.value = "worktrees";
+    refresh();
+  </script>
+</body>
+</html>

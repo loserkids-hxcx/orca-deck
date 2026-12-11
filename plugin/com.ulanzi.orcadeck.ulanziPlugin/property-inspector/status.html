@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8" />
+  <title>Status do Agente</title>
+  <link rel="stylesheet" href="pi.css" />
+</head>
+<body>
+  <div class="pi-wrap">
+    <div class="card">
+      <div class="card-title">Conexão</div>
+      <div class="status-box" id="conn-status">Conectando…</div>
+      <div class="status-box" id="orca-status">Verificando Orca…</div>
+    </div>
+    <form id="pi-form" class="card" onsubmit="return false">
+      <div class="card-title">Status do agente</div>
+      <div class="row">
+        <label for="scope">Mostrar</label>
+        <select id="scope" name="scope">
+          <option value="all">Agente mais importante (todos os workspaces)</option>
+          <option value="active">Somente o workspace ativo</option>
+        </select>
+      </div>
+      <div class="row">
+        <label class="check-row"><input type="checkbox" id="wideGif" name="wideGif" /> Tela larga: mascote sobre o seu fundo (experimental)</label>
+      </div>
+      <div class="row">
+        <label class="check-row"><input type="checkbox" id="mascot" name="mascot" checked /> Mascote animado nesta tecla</label>
+      </div>
+      <div class="row">
+        <label class="check-row"><input type="checkbox" id="mascotRotate" name="mascotRotate" checked /> Variar as animações (troca a cada ~12 s)</label>
+      </div>
+      <div class="row">
+        <label class="check-row"><input type="checkbox" id="seasonal" /> Mascotes sazonais (vale para todas as teclas com mascote)</label>
+      </div>
+      <div class="row">
+        <label for="seasonRegion">Datas de</label>
+        <select id="seasonRegion">
+          <option value="auto">Automático (fuso/idioma)</option>
+          <option value="br">Brasil</option>
+          <option value="us">EUA</option>
+          <option value="both">Brasil + EUA</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="seasonForce">Prévia</label>
+        <select id="seasonForce">
+          <option value="">Pela data de hoje</option>
+          <option value="christmas">Natal</option>
+          <option value="newyear">Réveillon</option>
+          <option value="valentine">Valentine's Day (EUA)</option>
+          <option value="stpatrick">St. Patrick's Day</option>
+          <option value="easter">Páscoa</option>
+          <option value="namorados">Dia dos Namorados (Brasil)</option>
+          <option value="junina">Festa Junina</option>
+          <option value="halloween">Halloween</option>
+          <option value="thanksgiving">Thanksgiving (EUA)</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="seasonWide">Tela larga</label>
+        <select id="seasonWide">
+          <option value="off">Não mexer no fundo</option>
+          <option value="parade">Desfile da data (mascotes fantasiados)</option>
+          <option value="overlay">Meu fundo + efeito da data (neve, fogos...)</option>
+        </select>
+      </div>
+      <div class="status-box" id="season">—</div>
+      <div class="status-box" id="live">—</div>
+      <div class="status-box" id="wide">—</div>
+      <div class="hint">
+        <b>Mascotes:</b> o mascote muda conforme a atividade (pensando, rodando comandos, lendo, escrevendo, buscando, aguardando você, concluído, dormindo). Com "Variar", cada estado alterna entre várias animações (ex.: em espera ele respira, olha em volta, dança, toma café; pensando ele usa chapéu de mago, carrega, conta tokens...).
+        Instale o pacote uma vez: clone <code>github.com/Harriszed/mascot-studio</code> e rode <code>node scripts/import-mascots.js &lt;pasta do clone&gt;</code> (opcional: passe também um clone de <code>github.com/Harriszed/claude-desktop-pet</code> para mais animações de espera).
+        Os GIFs ficam só no seu computador (<code>%APPDATA%\orca-deck\mascot</code> · macOS: <code>~/Library/Application Support/orca-deck/mascot</code>).
+      </div>
+      <div class="hint">
+        <b>Mascotes sazonais</b> (desligado por padrão): Natal (1–26/12, gorro e neve), Réveillon (27/12–2/1, chapéu de festa e fogos),
+        Páscoa (semana da Páscoa, orelhas de coelho e ovo), St. Patrick's (15–17/3), Halloween (25–31/10) e, conforme a região,
+        Dia dos Namorados (Brasil 10–12/6 · EUA 12–14/2), Festa Junina (Brasil, junho) e Thanksgiving (EUA, semana da 4ª quinta de novembro).
+        Os acessórios são desenhados pelo Orca Deck e entram por cima de qualquer animação.
+        <b>Tela larga:</b> durante a data o arquivo de fundo da tela larga é trocado (em todas as páginas do perfil do Orca que têm um GIF de fundo).
+        O Studio mostra a troca na próxima vez que carregar o perfil (ao voltar para o Orca). O fundo original fica guardado e volta quando a data acaba ou a opção é desligada.
+      </div>
+      <div class="hint">
+        <b>Tela larga:</b> escolha no Studio um GIF de fundo para a "Visualização da janela" (qualquer modo com relógio). O mascote é desenhado sobre ele, e a troca aparece quando o perfil do Orca é recarregado (ao voltar para o Orca). Seu fundo original fica guardado e é restaurado.
+      </div>
+      <div class="hint">
+        <b>Pensando</b> = agente trabalhando sem ferramenta · <b>Executando</b> = rodando uma ferramenta (o nome aparece na tecla) ·
+        <b>Precisa de você</b> = aguardando aprovação/resposta · <b>Concluído</b> = terminou.
+      </div>
+      <div class="hint">Toque: vai até o agente (troca de workspace). Segure: atualiza. No Dial: girar troca de worktree.</div>
+    </form>
+  </div>
+  <script src="common.js"></script>
+  <script>
+    const NAMES = { thinking: "Pensando", executing: "Executando", needs: "Precisa de você", done: "Concluído", idle: "Sem agentes", offline: "Orca fechado" };
+    const REGION = { br: "Brasil", us: "EUA", both: "Brasil + EUA" };
+    const setPrefs = (patch) => OrcaPI.call("setPrefs", patch);
+    document.getElementById("seasonal").onchange = (e) => setPrefs({ seasonal: e.target.checked });
+    document.getElementById("seasonRegion").onchange = (e) => setPrefs({ seasonRegion: e.target.value });
+    document.getElementById("seasonForce").onchange = (e) => setPrefs({ seasonForce: e.target.value });
+    document.getElementById("seasonWide").onchange = (e) => setPrefs({ seasonWide: e.target.value });
+    OrcaPI.init({
+      onStatus(st) {
+        const p = st.prefs;
+        if (p) {
+          const active = document.activeElement;
+          for (const id of ["seasonal", "seasonRegion", "seasonForce", "seasonWide"]) {
+            const el = document.getElementById(id);
+            if (el === active) continue;
+            if (el.type === "checkbox") el.checked = !!p[id];
+            else el.value = p[id] || (id === "seasonRegion" ? "auto" : id === "seasonWide" ? "off" : "");
+          }
+          document.getElementById("season").textContent = !p.seasonal
+            ? "Sazonais: desligado"
+            : `Sazonais: ${p.season ? "hoje é " + p.season : "nenhuma data especial hoje"} · região ${REGION[p.region] || p.region}${p.seasonForce ? " (prévia)" : ""}`;
+        }
+        const a = st.action || {};
+        document.getElementById("live").textContent =
+          `${NAMES[a.phase] || "—"}${a.tool ? " · " + a.tool : ""}${a.agent ? " · " + a.agent : ""}${a.workspace ? " · " + a.workspace : ""}`;
+        const w = st.wide || {};
+        document.getElementById("wide").textContent = w.enabled === false && !w.seasonal
+          ? "Tela larga: mascote da atividade desligado"
+          : `Tela larga: ${w.showing ? (w.showing.startsWith("season:") ? "fundo da data" : "mascote " + w.showing) : "fundo original"}${w.mascots ? "" : " · pacote de mascotes não instalado"}${w.targets ? "" : " · fundo GIF não encontrado no perfil"}`;
+      },
+    });
+  </script>
+</body>
+</html>

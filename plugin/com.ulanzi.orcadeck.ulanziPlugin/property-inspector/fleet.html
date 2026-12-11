@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8" />
+  <title>Frota de Agentes</title>
+  <link rel="stylesheet" href="pi.css" />
+</head>
+<body>
+  <div class="pi-wrap">
+    <div class="card">
+      <div class="card-title">Conexão</div>
+      <div class="status-box" id="conn-status">Conectando…</div>
+      <div class="status-box" id="orca-status">Verificando Orca…</div>
+    </div>
+    <form id="pi-form" class="card" onsubmit="return false">
+      <div class="card-title">Frota de agentes</div>
+      <div class="row">
+        <label class="check-row"><input type="checkbox" id="deny" name="deny" checked /> Virar botão "Negar" quando um agente precisar de você</label>
+      </div>
+      <div class="row">
+        <label class="check-row"><input type="checkbox" id="mascot" name="mascot" checked /> Mascote com placa de PARE no modo Negar</label>
+      </div>
+      <div class="status-box" id="live">—</div>
+      <div class="hint">Modo Negar: enquanto um agente aguarda aprovação, a tecla pulsa em vermelho e o toque nega (Esc). Se o agente estiver em outro workspace, o toque primeiro leva até ele. Funciona em par com a tecla Needs You (verde = aprovar).</div>
+      <div class="hint">Mostra quantos agentes precisam de você, estão executando, pensando ou concluídos em todos os workspaces do Orca. Toque: vai até quem precisa de você (ou o agente mais ativo).</div>
+    </form>
+  </div>
+  <script src="common.js"></script>
+  <script>
+    OrcaPI.init({
+      onStatus(st) {
+        const c = (st.action && st.action.counts) || {};
+        document.getElementById("live").textContent =
+          `Precisa: ${c.needs || 0} · Executando: ${c.executing || 0} · Pensando: ${c.thinking || 0} · Concluído: ${c.done || 0}`;
+      },
+    });
+  </script>
+</body>
+</html>

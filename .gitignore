@@ -1,0 +1,40 @@
+# --- Runtime files written by the plugin (contain per-session tokens) ---
+plugin/*/libs/bridge-port.js
+plugin/*/debug.log
+*.log
+
+# --- Never commit Orca runtime metadata or anything that looks like a secret ---
+orca-runtime.json
+**/orca-runtime.json
+*.token
+*.key
+*.pem
+*.p12
+.env
+.env.*
+secrets/
+credentials*.json
+
+# --- Build output (profiles are generated per machine at install time) ---
+dist/
+*.ulanziProfile/
+*.ulanziProfile.zip
+*.ulanziPlugin.zip
+*.ulanziDeckProfile
+*.ulanziDeckProfilePack
+/*.ulanziPlugin
+
+# --- Local references / tooling ---
+refs/
+node_modules/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# --- User-supplied agent GIFs (third-party artwork, never committed) ---
+sources/
+plugin/*/gifs/
+*.gif
+# README animations drawn by scripts/make-readme-media.js from repo-owned art only
+!docs/media/*.gif

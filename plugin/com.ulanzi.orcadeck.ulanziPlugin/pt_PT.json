@@ -1,0 +1,43 @@
+{
+  "Name": "Orca Deck",
+  "Description": "Status ao vivo dos agentes do Orca (pensando, executando, precisa de você), cotas de uso de todos os provedores do Orca e atalhos do Orca no Ulanzi D200X.",
+  "Detail": "Status dos agentes, alerta Needs You, contadores da frota, cotas de uso de todos os provedores do Orca, atalhos e dials para o Orca IDE.",
+  "Actions": [
+    {
+      "Name": "Status do Agente",
+      "Tooltip": "Estado ao vivo do agente: Pensando, Executando, Precisa de você, Concluído. Toque leva até o agente."
+    },
+    {
+      "Name": "Precisa de Você",
+      "Tooltip": "Acinzentado em espera; acende quando um agente aguarda você. Toque: ir até / aprovar. Segure: interromper."
+    },
+    {
+      "Name": "Frota de Agentes",
+      "Tooltip": "Contadores de agentes que precisam de você, executando, pensando ou concluídos."
+    },
+    {
+      "Name": "Cota de Uso",
+      "Tooltip": "Uso de um provedor do Orca (ou automático). Toque alterna janelas, segure atualiza."
+    },
+    {
+      "Name": "Painel de Uso",
+      "Tooltip": "Barras de uso de até 4 provedores por página. Toque: próxima página. Segure: atualizar."
+    },
+    {
+      "Name": "Atalho do Orca",
+      "Tooltip": "Qualquer comando do Orca (atalhos de Windows/macOS), teclas próprias, prompt digitado ou macro."
+    },
+    {
+      "Name": "Dial do Orca",
+      "Tooltip": "Girar/apertar: worktrees, abas, abas de terminal, painéis, alterações, histórico, itens do bot ou zoom."
+    },
+    {
+      "Name": "Abrir Agente",
+      "Tooltip": "Abre um agente de IA no workspace ativo do Orca, via chat ou terminal. Segure: a outra superfície."
+    },
+    {
+      "Name": "Abrir Orca",
+      "Tooltip": "Abre o Orca (ou traz para frente); depois de um tempo o D200X troca para o perfil do Orca."
+    }
+  ]
+}

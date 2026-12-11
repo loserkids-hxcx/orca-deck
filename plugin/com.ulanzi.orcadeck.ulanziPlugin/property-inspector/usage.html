@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8" />
+  <title>Cota de Uso</title>
+  <link rel="stylesheet" href="pi.css" />
+</head>
+<body>
+  <div class="pi-wrap">
+    <div class="card">
+      <div class="card-title">Conexão</div>
+      <div class="status-box" id="conn-status">Conectando…</div>
+      <div class="status-box" id="orca-status">Verificando Orca…</div>
+    </div>
+    <form id="pi-form" class="card" onsubmit="return false">
+      <div class="card-title">Cota de uso</div>
+      <div class="row">
+        <label for="provider">Provedor</label>
+        <select id="provider" name="provider">
+          <option value="auto">Automático (provedores conectados)</option>
+          <option value="claude">Claude</option>
+          <option value="codex">Codex</option>
+          <option value="gemini">Gemini</option>
+          <option value="opencodeGo">OpenCode Go</option>
+          <option value="kimi">Kimi</option>
+          <option value="minimax">MiniMax</option>
+          <option value="grok">Grok</option>
+          <option value="antigravity">Antigravity</option>
+          <option value="zcode">ZCode</option>
+          <option value="cursor">Cursor</option>
+          <option value="copilot">Copilot</option>
+          <option value="muse">Muse</option>
+          <option value="deepseek">DeepSeek</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="window">Janela inicial</label>
+        <select id="window" name="window">
+          <option value="peak">A mais próxima do limite</option>
+          <option value="first">A primeira (ex.: sessão 5h)</option>
+        </select>
+      </div>
+      <div class="status-box" id="live">—</div>
+      <div class="hint">Os mesmos dados da barra de uso do Orca. Toque: alterna janelas (sessão, semanal, mensal, buckets). Segure: pede ao Orca para atualizar este provedor. No Dial: girar alterna, apertar atualiza.</div>
+      <div class="hint">Provedor <b>não conectado</b>? Conecte a conta em Orca › Configurações › Contas. Nenhuma credencial passa pelo plugin.</div>
+      <div class="btn-row"><button type="button" id="refresh">Atualizar agora</button></div>
+    </form>
+  </div>
+  <script src="common.js"></script>
+  <script>
+    const ST = { ok: "conectado", unavailable: "não conectado", error: "erro", fetching: "atualizando", idle: "aguardando", unknown: "—" };
+    OrcaPI.init({
+      onStatus(st) {
+        const a = st.action || {};
+        document.getElementById("live").textContent = a.provider
+          ? `${a.provider}: ${ST[a.status] || a.status}${a.peak != null ? " · pico " + a.peak + "%" : ""}${a.sections ? " · " + a.sections + " janela(s)" : ""}`
+          : "—";
+      },
+    });
+    document.getElementById("refresh").onclick = () => OrcaPI.call("refreshUsage");
+  </script>
+</body>
+</html>

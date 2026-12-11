@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8" />
+  <title>Precisa de Você</title>
+  <link rel="stylesheet" href="pi.css" />
+</head>
+<body>
+  <div class="pi-wrap">
+    <div class="card">
+      <div class="card-title">Conexão</div>
+      <div class="status-box" id="conn-status">Conectando…</div>
+      <div class="status-box" id="orca-status">Verificando Orca…</div>
+    </div>
+    <form id="pi-form" class="card" onsubmit="return false">
+      <div class="card-title">Precisa de você (Needs You)</div>
+      <div class="row">
+        <label for="tapAction">Ao tocar</label>
+        <select id="tapAction" name="tapAction">
+          <option value="smart">Inteligente: vai até o agente, depois aprova (Enter)</option>
+          <option value="goto">Somente ir até o agente</option>
+          <option value="approve">Somente aprovar (Enter)</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="holdAction">Ao segurar</label>
+        <select id="holdAction" name="holdAction">
+          <option value="session">Aceitar nesta conversa (não perguntar de novo)</option>
+          <option value="interrupt">Negar / interromper (Esc)</option>
+          <option value="goto">Ir até o agente</option>
+          <option value="none">Igual ao toque</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="holdSec">Tempo para segurar (segundos)</label>
+        <input id="holdSec" name="holdSec" type="number" min="0.4" max="5" step="0.1" value="1.5" />
+      </div>
+      <div class="row">
+        <label for="sessionKeys">Tecla de "aceitar nesta conversa"</label>
+        <input id="sessionKeys" name="sessionKeys" type="text" placeholder="2" />
+      </div>
+      <div class="row">
+        <label for="sound">Som ao chamar</label>
+        <select id="sound" name="sound">
+          <option value="chime">Sino</option>
+          <option value="notify">Notificação</option>
+          <option value="ding">Ding</option>
+          <option value="nudge">Toque</option>
+          <option value="alert">Alerta</option>
+          <option value="tada">Tada</option>
+          <option value="none">Sem som</option>
+        </select>
+      </div>
+      <div class="row">
+        <label class="check-row"><input type="checkbox" id="mascot" name="mascot" checked /> Mascote animado nesta tecla</label>
+      </div>
+      <div class="row">
+        <label class="check-row"><input type="checkbox" id="mascotRotate" name="mascotRotate" checked /> Variar as animações (troca a cada ~12 s)</label>
+      </div>
+      <div class="status-box" id="live">—</div>
+      <div class="hint">Mascotes sazonais (Natal, Réveillon, Páscoa...): ative no painel da tecla Status; vale para todas as teclas com mascote.</div>
+      <div class="hint">Aprovação de agentes no <b>terminal</b> (Claude Code, Codex, Gemini CLI): toque = Enter (sim, uma vez); segurar = opção <b>2</b> ("sim, e não perguntar de novo nesta sessão"). No chat nativo do Orca, a opção de sessão não tem tecla: use o toque (aprovar) ou clique no cartão. Para negar, use a tecla Frota.</div>
+      <div class="hint">O som toca quando um agente passa a aguardar você (no máximo uma vez a cada 8 s). Usa os sons do próprio sistema.</div>
+      <div class="hint">Com o mascote: em espera ele alterna entre aguardando, caminhando, olhando em volta e respirando (desmarque "Variar" para ficar só no primeiro); quando um agente chama, ele acena em verde (APROVAR). Fica acinzentado (EM ESPERA) quando nada está pendente e pulsa em verde quando algum agente aguarda você. Se o agente estiver em outro workspace, o toque primeiro leva até ele (IR AO AGENTE).</div>
+      <div class="btn-row"><button type="button" id="test">Testar toque</button><button type="button" id="testSound">Ouvir som</button></div>
+    </form>
+  </div>
+  <script src="common.js"></script>
+  <script>
+    OrcaPI.init({
+      onStatus(st) {
+        const a = st.action || {};
+        document.getElementById("live").textContent = a.count ? `${a.count} aguardando · ${a.first}` : "Nada pendente";
+      },
+    });
+    document.getElementById("test").onclick = () => OrcaPI.call("test");
+    document.getElementById("testSound").onclick = () => OrcaPI.call("testSound", { sound: document.getElementById("sound").value });
+  </script>
+</body>
+</html>

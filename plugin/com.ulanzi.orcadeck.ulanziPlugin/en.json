@@ -1,0 +1,43 @@
+{
+  "Name": "Orca Deck",
+  "Description": "Live Orca agent status (thinking, executing, needs you), usage quotas for every Orca provider, and Orca shortcuts on the Ulanzi D200X.",
+  "Detail": "Agent status, Needs You alerts, fleet counters, usage quotas for all Orca providers, shortcuts and dials for the Orca IDE.",
+  "Actions": [
+    {
+      "Name": "Agent Status",
+      "Tooltip": "Live Orca agent state: Thinking, Executing, Needs You, Done. Tap jumps to the agent."
+    },
+    {
+      "Name": "Needs You",
+      "Tooltip": "Dimmed while nothing is pending; lights up when an agent waits for you. Tap: go to / approve. Hold: interrupt."
+    },
+    {
+      "Name": "Agent Fleet",
+      "Tooltip": "Counters for agents that need you, are executing, thinking or done."
+    },
+    {
+      "Name": "Usage Quota",
+      "Tooltip": "Usage of one Orca provider (or auto). Tap cycles windows, hold refreshes."
+    },
+    {
+      "Name": "Usage Board",
+      "Tooltip": "Usage bars for up to 4 providers per page. Tap: next page. Hold: refresh."
+    },
+    {
+      "Name": "Orca Shortcut",
+      "Tooltip": "Any Orca command (Windows/macOS keymaps), custom keys, a typed prompt or a macro."
+    },
+    {
+      "Name": "Orca Dial",
+      "Tooltip": "Rotate/push: worktrees, tabs, terminal tabs, panes, changes, history, bot items or zoom."
+    },
+    {
+      "Name": "Open Agent",
+      "Tooltip": "Launch an AI agent in the active Orca workspace, as chat or terminal. Hold: the other surface."
+    },
+    {
+      "Name": "Open Orca",
+      "Tooltip": "Opens Orca (or brings it to the front); after a delay the D200X switches to the Orca profile."
+    }
+  ]
+}

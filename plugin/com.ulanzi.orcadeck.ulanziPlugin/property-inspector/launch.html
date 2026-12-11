@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8" />
+  <title>Abrir Orca</title>
+  <link rel="stylesheet" href="pi.css" />
+</head>
+<body>
+  <div class="pi-wrap">
+    <div class="card">
+      <div class="card-title">Conexão</div>
+      <div class="status-box" id="conn-status">Conectando…</div>
+    </div>
+    <form id="pi-form" class="card" onsubmit="return false">
+      <div class="card-title">Abrir Orca</div>
+      <div class="row">
+        <label for="style">Visual</label>
+        <select id="style" name="style">
+          <option value="logo">Logo do Orca no mar</option>
+          <option value="mascot">Mascote do Claude + "ABRIR ORCA"</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="delay">Trocar de perfil após (segundos)</label>
+        <input id="delay" name="delay" type="number" min="0" max="60" step="1" value="4" />
+      </div>
+      <div class="row">
+        <label for="path">Caminho do Orca (opcional)</label>
+        <input id="path" name="path" type="text" placeholder="automático" />
+      </div>
+      <div class="row">
+        <label class="check-row"><input type="checkbox" id="animate" name="animate" checked /> Logo animado (mar em movimento)</label>
+      </div>
+      <div class="status-box" id="live">—</div>
+      <div class="hint">
+        Coloque esta tecla em qualquer perfil (por exemplo o padrão). <b>Toque:</b> abre o Orca; depois do tempo escolhido o Orca vem para frente
+        e o Ulanzi Studio troca para o <b>perfil do Orca</b>. Se o Orca já estiver aberto, o toque só traz ele para frente. <b>Segure:</b> traz o Orca para frente.
+      </div>
+      <div class="hint">
+        A troca de perfil é feita pelo próprio Studio: o perfil do Orca precisa estar <b>vinculado ao aplicativo</b> (Orca.exe / Orca.app).
+        As predefinições do Orca Deck já vêm vinculadas; num perfil seu, vincule o app nas configurações do perfil.
+      </div>
+      <div class="hint">Mascote: alterna as animações de espera e usa as fantasias das datas comemorativas, se estiverem ligadas (requer o pacote de mascotes, veja a tecla Status).</div>
+      <div class="hint">Caminho automático: Windows <code>%LOCALAPPDATA%\Programs\orca\Orca.exe</code> · macOS <code>/Applications/Orca.app</code>.</div>
+      <div class="btn-row"><button type="button" id="test">Testar</button></div>
+    </form>
+  </div>
+  <script src="common.js"></script>
+  <script>
+    OrcaPI.init({
+      onStatus(st) {
+        const a = st.action || {};
+        document.getElementById("live").textContent = a.running === undefined ? "—" : a.running ? "Orca aberto" : "Orca fechado";
+      },
+    });
+    document.getElementById("test").onclick = () => OrcaPI.call("test");
+  </script>
+</body>
+</html>

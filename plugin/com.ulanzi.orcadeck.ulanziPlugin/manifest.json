@@ -1,0 +1,264 @@
+{
+  "Author": "loserkids",
+  "Name": "Orca Deck",
+  "Description": "Live Orca agent status (thinking, executing, needs you), usage quotas for every Orca provider, and Orca shortcuts on the Ulanzi D200X.",
+  "Detail": "Control the Orca IDE from a Ulanzi D200X:\n- Agent status: Thinking, Executing (with tool name), Needs You, Done\n- Needs You key that lights up when an agent waits for you (tap: go to / approve, hold: interrupt)\n- Fleet counters for every workspace\n- Usage quotas for all 13 Orca providers (Claude, Codex, Gemini, OpenCode Go, Kimi, MiniMax, Grok, Antigravity, ZCode, Cursor, Copilot, Muse, DeepSeek)\n- 70+ Orca shortcuts with Windows and macOS keymaps, text prompts and macros\n- Open Agent keys: launch Claude, Codex, OpenCode, Gemini and 30+ agents as chat or terminal\n- Dials for worktrees, tabs, panes, changes, history and zoom\nReads the local Orca runtime only; no credentials are stored or sent anywhere.",
+  "Icon": "assets/icons/plugin.png",
+  "Version": "1.0.0",
+  "Category": "Orca",
+  "CategoryIcon": "assets/icons/category.png",
+  "CodePath": "plugin/app.js",
+  "Type": "JavaScript",
+  "UUID": "com.loserkids.deck.orca",
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    },
+    {
+      "Platform": "mac",
+      "MinimumVersion": "11"
+    }
+  ],
+  "Software": {
+    "MinVersion": "3.0.1"
+  },
+  "ApplicationsToMonitor": {
+    "windows": [
+      "Orca.exe"
+    ],
+    "mac": [
+      "com.stablyai.orca"
+    ]
+  },
+  "Actions": [
+    {
+      "Name": "Agent Status",
+      "Icon": "assets/icons/status.png",
+      "PropertyInspectorPath": "property-inspector/status.html",
+      "state": 0,
+      "States": [
+        {
+          "Name": "Status",
+          "Image": "assets/states/status.png"
+        }
+      ],
+      "Tooltip": "Live Orca agent state: Thinking, Executing, Needs You, Done. Tap jumps to the agent.",
+      "UUID": "com.loserkids.deck.orca.status",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "Devices": [
+        "D200",
+        "D200H",
+        "D200X"
+      ],
+      "Encoder": {
+        "layout": "layouts/full-encoder.json"
+      },
+      "DisableAutomaticStates": true,
+      "SupportedInMultiActions": false
+    },
+    {
+      "Name": "Needs You",
+      "Icon": "assets/icons/needsyou.png",
+      "PropertyInspectorPath": "property-inspector/needsyou.html",
+      "state": 0,
+      "States": [
+        {
+          "Name": "NeedsYou",
+          "Image": "assets/states/needsyou.png"
+        }
+      ],
+      "Tooltip": "Dimmed while nothing is pending; lights up when an agent waits for you. Tap: go to / approve. Hold: interrupt.",
+      "UUID": "com.loserkids.deck.orca.needsyou",
+      "Controllers": [
+        "Keypad"
+      ],
+      "Devices": [
+        "D200",
+        "D200H",
+        "D200X"
+      ],
+      "DisableAutomaticStates": true,
+      "SupportedInMultiActions": false
+    },
+    {
+      "Name": "Agent Fleet",
+      "Icon": "assets/icons/fleet.png",
+      "PropertyInspectorPath": "property-inspector/fleet.html",
+      "state": 0,
+      "States": [
+        {
+          "Name": "Fleet",
+          "Image": "assets/states/fleet.png"
+        }
+      ],
+      "Tooltip": "Counters for agents that need you, are executing, thinking or done.",
+      "UUID": "com.loserkids.deck.orca.fleet",
+      "Controllers": [
+        "Keypad"
+      ],
+      "Devices": [
+        "D200",
+        "D200H",
+        "D200X"
+      ],
+      "DisableAutomaticStates": true,
+      "SupportedInMultiActions": false
+    },
+    {
+      "Name": "Usage Quota",
+      "Icon": "assets/icons/usage.png",
+      "PropertyInspectorPath": "property-inspector/usage.html",
+      "state": 0,
+      "States": [
+        {
+          "Name": "Usage",
+          "Image": "assets/states/usage.png"
+        }
+      ],
+      "Tooltip": "Usage of one Orca provider (or auto). Tap cycles windows, hold refreshes.",
+      "UUID": "com.loserkids.deck.orca.usage",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "Devices": [
+        "D200",
+        "D200H",
+        "D200X"
+      ],
+      "Encoder": {
+        "layout": "layouts/full-encoder.json"
+      },
+      "DisableAutomaticStates": true,
+      "SupportedInMultiActions": false
+    },
+    {
+      "Name": "Usage Board",
+      "Icon": "assets/icons/usageboard.png",
+      "PropertyInspectorPath": "property-inspector/usageboard.html",
+      "state": 0,
+      "States": [
+        {
+          "Name": "UsageBoard",
+          "Image": "assets/states/usageboard.png"
+        }
+      ],
+      "Tooltip": "Usage bars for up to 4 providers per page. Tap: next page. Hold: refresh.",
+      "UUID": "com.loserkids.deck.orca.usageboard",
+      "Controllers": [
+        "Keypad"
+      ],
+      "Devices": [
+        "D200",
+        "D200H",
+        "D200X"
+      ],
+      "DisableAutomaticStates": true,
+      "SupportedInMultiActions": false
+    },
+    {
+      "Name": "Orca Shortcut",
+      "Icon": "assets/icons/shortcut.png",
+      "PropertyInspectorPath": "property-inspector/shortcut.html",
+      "state": 0,
+      "States": [
+        {
+          "Name": "Shortcut",
+          "Image": "assets/states/shortcut.png"
+        }
+      ],
+      "Tooltip": "Any Orca command (Windows/macOS keymaps), custom keys, a typed prompt or a macro.",
+      "UUID": "com.loserkids.deck.orca.shortcut",
+      "Controllers": [
+        "Keypad"
+      ],
+      "Devices": [
+        "D200",
+        "D200H",
+        "D200X"
+      ],
+      "DisableAutomaticStates": true,
+      "SupportedInMultiActions": true
+    },
+    {
+      "Name": "Orca Dial",
+      "Icon": "assets/icons/dial.png",
+      "PropertyInspectorPath": "property-inspector/dial.html",
+      "state": 0,
+      "States": [
+        {
+          "Name": "Dial",
+          "Image": "assets/states/dial.png"
+        }
+      ],
+      "Tooltip": "Rotate/push: worktrees, tabs, terminals, panes, changes, history, bot items or zoom.",
+      "UUID": "com.loserkids.deck.orca.dial",
+      "Controllers": [
+        "Encoder",
+        "Keypad"
+      ],
+      "Devices": [
+        "D200",
+        "D200H",
+        "D200X"
+      ],
+      "Encoder": {
+        "layout": "layouts/full-encoder.json"
+      },
+      "DisableAutomaticStates": true,
+      "SupportedInMultiActions": false
+    },
+    {
+      "Name": "Open Agent",
+      "Icon": "assets/icons/agent.png",
+      "PropertyInspectorPath": "property-inspector/agent.html",
+      "state": 0,
+      "States": [
+        {
+          "Name": "Agent",
+          "Image": "assets/states/agent.png"
+        }
+      ],
+      "Tooltip": "Launch an AI agent (Claude, Codex, OpenCode, Gemini...) in the active Orca workspace, as chat or terminal. Hold: the other surface.",
+      "UUID": "com.loserkids.deck.orca.agent",
+      "Controllers": [
+        "Keypad"
+      ],
+      "Devices": [
+        "D200",
+        "D200H",
+        "D200X"
+      ],
+      "DisableAutomaticStates": true,
+      "SupportedInMultiActions": true
+    },
+    {
+      "Name": "Open Orca",
+      "Icon": "assets/icons/launch.png",
+      "PropertyInspectorPath": "property-inspector/launch.html",
+      "state": 0,
+      "States": [
+        {
+          "Name": "Open Orca",
+          "Image": "assets/states/launch.png"
+        }
+      ],
+      "Tooltip": "Open Orca (or bring it to the front). After a delay the D200X switches to the Orca profile.",
+      "UUID": "com.loserkids.deck.orca.launch",
+      "Controllers": [
+        "Keypad"
+      ],
+      "Devices": [
+        "D200",
+        "D200H",
+        "D200X"
+      ],
+      "DisableAutomaticStates": true,
+      "SupportedInMultiActions": true
+    }
+  ]
+}

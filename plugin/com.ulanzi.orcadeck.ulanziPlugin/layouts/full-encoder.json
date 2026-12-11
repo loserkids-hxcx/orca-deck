@@ -1,0 +1,26 @@
+{
+  "id": "orcadeck-full-encoder",
+  "items": [
+    {
+      "type": "pixmap",
+      "key": "icon",
+      "rect": [0, 0, 126, 140],
+      "value": "assets/states/dial.png",
+      "zOrder": 0,
+      "background": "transparent",
+      "enabled": true
+    },
+    {
+      "type": "text",
+      "key": "title",
+      "rect": [0, 0, 1, 1],
+      "text": "",
+      "alignment": "center",
+      "color": "#F4F4F7",
+      "font": { "size": 8 },
+      "zOrder": 1,
+      "background": "transparent",
+      "enabled": false
+    }
+  ]
+}

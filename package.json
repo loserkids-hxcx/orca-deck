@@ -1,0 +1,47 @@
+{
+  "name": "orca-deck",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ulanzi D200X plugin + presets for the Orca IDE: live agent status, approve/deny keys, usage quotas for every Orca provider and Orca shortcuts (Windows & macOS).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/loserkids-hxcx/orca-deck.git"
+  },
+  "homepage": "https://github.com/loserkids-hxcx/orca-deck#readme",
+  "bugs": {
+    "url": "https://github.com/loserkids-hxcx/orca-deck/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "assets": "node scripts/generate-assets.js",
+    "validate": "node scripts/validate.js",
+    "test": "node scripts/test-smoke.js",
+    "test:live": "node scripts/test-smoke.js --live",
+    "profiles": "node scripts/build-profiles.js",
+    "profiles:install": "node scripts/build-profiles.js --install",
+    "package": "node scripts/package.js",
+    "check": "node scripts/validate.js && node scripts/test-smoke.js",
+    "import-mascots": "node scripts/import-mascots.js",
+    "make-parade": "node scripts/make-parade.js",
+    "media": "node scripts/make-readme-media.js",
+    "make-aquarium": "node scripts/make-aquarium.js",
+    "fill-wide-pages": "node scripts/fill-wide-pages.js"
+  },
+  "keywords": [
+    "ulanzi",
+    "ulanzi-studio",
+    "d200x",
+    "stream-deck",
+    "orca",
+    "ai-agents",
+    "claude-code",
+    "codex"
+  ],
+  "funding": {
+    "type": "liberapay",
+    "url": "https://liberapay.com/loserkids"
+  }
+}
