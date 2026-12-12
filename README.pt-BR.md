@@ -74,18 +74,18 @@ Opções: `-Dev` / `--dev` (link em vez de cópia, para editar ao vivo), `-NoPro
 
 ### Instalar manualmente (sem clonar)
 
-O Ulanzi Studio não tem botão de "instalar plugin a partir de arquivo": ele só lista os plugins da Store. Um plugin local é apenas uma pasta dentro da pasta `Plugins` do Studio. Feche o Ulanzi Studio antes e então:
+O Ulanzi Studio não tem botão de "instalar plugin a partir de arquivo": ele só lista os plugins da Store. Um plugin local é apenas uma pasta dentro da pasta `Plugins` do Studio. Feche o Ulanzi Studio antes e rode o comando **no seu próprio usuário, não como Administrador / com sudo** (um terminal elevado instala na pasta da conta de administrador):
 
 **1. Plugin**, com um comando:
 
 Windows (PowerShell):
 ```powershell
-$zip = "$env:TEMP\orcadeck.zip"; Invoke-WebRequest "https://github.com/loserkids-hxcx/orca-deck/releases/latest/download/com.ulanzi.orcadeck.ulanziPlugin.zip" -OutFile $zip; Expand-Archive $zip "$env:APPDATA\Ulanzi\UlanziDeck\Plugins" -Force; Remove-Item $zip
+$dst = "$env:APPDATA\Ulanzi\UlanziDeck\Plugins"; $zip = "$env:TEMP\orcadeck.zip"; New-Item -ItemType Directory -Force $dst | Out-Null; curl.exe -fsSL -o $zip "https://github.com/loserkids-hxcx/orca-deck/releases/latest/download/com.ulanzi.orcadeck.ulanziPlugin.zip"; tar -xf $zip -C $dst; Remove-Item $zip; Write-Host "Instalado em: $dst\com.ulanzi.orcadeck.ulanziPlugin"
 ```
 
 macOS (Terminal):
 ```bash
-curl -fL -o /tmp/orcadeck.zip "https://github.com/loserkids-hxcx/orca-deck/releases/latest/download/com.ulanzi.orcadeck.ulanziPlugin.zip" && unzip -o /tmp/orcadeck.zip -d ~/Library/Application\ Support/Ulanzi/UlanziDeck/Plugins && rm /tmp/orcadeck.zip
+D=~/Library/Application\ Support/Ulanzi/UlanziDeck/Plugins; mkdir -p "$D" && curl -fsSL -o /tmp/orcadeck.zip "https://github.com/loserkids-hxcx/orca-deck/releases/latest/download/com.ulanzi.orcadeck.ulanziPlugin.zip" && unzip -oq /tmp/orcadeck.zip -d "$D" && rm /tmp/orcadeck.zip && echo "Instalado em: $D/com.ulanzi.orcadeck.ulanziPlugin"
 ```
 
 Ou à mão: baixe `com.ulanzi.orcadeck.ulanziPlugin.zip` da [versão mais recente](https://github.com/loserkids-hxcx/orca-deck/releases/latest), descompacte e mova a pasta `com.ulanzi.orcadeck.ulanziPlugin` **que contém o `manifest.json`** para `%APPDATA%\Ulanzi\UlanziDeck\Plugins` (Windows) ou `~/Library/Application Support/Ulanzi/UlanziDeck/Plugins` (macOS). Cuidado com o "Extrair tudo" do Windows, que cria um nível de pasta a mais.
