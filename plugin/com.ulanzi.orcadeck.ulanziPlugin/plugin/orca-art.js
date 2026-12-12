@@ -7,6 +7,11 @@
  */
 
 const { usageColor, formatReset, peakSection } = require("./orca-state");
+const { L } = require("./i18n");
+
+/** Usage window names come from orca-state in Portuguese; translate the known ones. */
+const SECTION_EN = { "Sessão 5h": "5h session", Semanal: "Weekly", "Semanal Fable": "Fable weekly", Mensal: "Monthly", Plano: "Plan", "MCP mensal": "MCP monthly" };
+const secLabel = (s) => L(s, SECTION_EN[s] || s);
 
 const C = {
   bg: "#0A0A0F",
@@ -162,13 +167,23 @@ function chip(cx, y, label, color, { size = 12, pad = 10, fillOpacity = 0.16 } =
 
 // ---------------------------------------------------------------- agent status
 
-const PHASE_STYLE = {
-  needs: { color: C.needs, title: "PRECISA DE VOCÊ", sub: "Aguardando aprovação" },
-  executing: { color: C.executing, title: "EXECUTANDO", sub: "Rodando ferramenta" },
-  thinking: { color: C.thinking, title: "PENSANDO", sub: "Raciocinando…" },
-  done: { color: C.done, title: "CONCLUÍDO", sub: "Pronto para revisar" },
-  idle: { color: C.dim, title: "SEM AGENTES", sub: "Nenhum agente ativo" },
-  offline: { color: C.dim, title: "ORCA FECHADO", sub: "Abra o Orca" },
+const PHASE_STYLES = () => ({
+  needs: { color: C.needs, title: L("PRECISA DE VOCÊ", "NEEDS YOU"), sub: L("Aguardando aprovação", "Waiting for approval") },
+  executing: { color: C.executing, title: L("EXECUTANDO", "EXECUTING"), sub: L("Rodando ferramenta", "Running a tool") },
+  thinking: { color: C.thinking, title: L("PENSANDO", "THINKING"), sub: L("Raciocinando…", "Reasoning…") },
+  done: { color: C.done, title: L("CONCLUÍDO", "DONE"), sub: L("Pronto para revisar", "Ready for review") },
+  idle: { color: C.dim, title: L("SEM AGENTES", "NO AGENTS"), sub: L("Nenhum agente ativo", "No active agent") },
+  offline: { color: C.dim, title: L("ORCA FECHADO", "ORCA CLOSED"), sub: L("Abra o Orca", "Open Orca") },
+});
+const phaseStyle = (phase) => PHASE_STYLES()[phase] || PHASE_STYLES().idle;
+const T = {
+  closed: () => L("ORCA FECHADO", "ORCA CLOSED"),
+  open: () => L("Abra o Orca", "Open Orca"),
+  waiting: () => L("Agente aguardando", "Agent waiting"),
+  approve: () => L("APROVAR", "APPROVE"),
+  deny: () => L("NEGAR", "DENY"),
+  goto: () => L("IR AO AGENTE", "GO TO AGENT"),
+  standby: () => L("EM ESPERA", "STANDBY"),
 };
 
 /**
@@ -176,7 +191,7 @@ const PHASE_STYLE = {
  */
 function statusSvg(view, frame = 0, { dial = false } = {}) {
   const phase = view.online === false ? "offline" : view.phase || "idle";
-  const st = PHASE_STYLE[phase] || PHASE_STYLE.idle;
+  const st = phaseStyle(phase);
   const w = dial ? DW : KEY;
   const h = dial ? DH : KEY;
   const cx = w / 2;
@@ -218,7 +233,7 @@ function statusSvg(view, frame = 0, { dial = false } = {}) {
   if (phase !== "offline" && phase !== "idle") {
     sub = [view.agentName, view.workspace].filter(Boolean).join(" · ") || st.sub;
   }
-  const label = phase === "executing" ? "EXECUTANDO" : phase === "needs" ? "ATENÇÃO" : phase === "thinking" ? "PENSANDO" : "AGENTE";
+  const label = phase === "executing" ? L("EXECUTANDO", "EXECUTING") : phase === "needs" ? L("ATENÇÃO", "ATTENTION") : phase === "thinking" ? L("PENSANDO", "THINKING") : L("AGENTE", "AGENT");
   const extra = view.extra > 0 ? `+${view.extra}` : "";
 
   if (dial) {
@@ -257,9 +272,9 @@ function mascotKeySvg(png, { label = "", color = C.sub, right = "", accent = nul
 
 function statusMascotSvg(view, png) {
   const phase = view.online === false ? "offline" : view.phase || "idle";
-  const st = PHASE_STYLE[phase] || PHASE_STYLE.idle;
-  const LABEL = { thinking: "PENSANDO", needs: "ATENÇÃO", done: "CONCLUÍDO", idle: "SEM AGENTES", offline: "ORCA FECHADO" };
-  const label = phase === "executing" ? (view.tool ? clip(view.tool.toUpperCase(), 13) : "EXECUTANDO") : LABEL[phase] || "AGENTE";
+  const st = phaseStyle(phase);
+  const LABEL = { thinking: L("PENSANDO", "THINKING"), needs: L("ATENÇÃO", "ATTENTION"), done: L("CONCLUÍDO", "DONE"), idle: L("SEM AGENTES", "NO AGENTS"), offline: T.closed() };
+  const label = phase === "executing" ? (view.tool ? clip(view.tool.toUpperCase(), 13) : L("EXECUTANDO", "EXECUTING")) : LABEL[phase] || L("AGENTE", "AGENT");
   const quiet = phase === "idle" || phase === "offline";
   return mascotKeySvg(png, {
     label,
@@ -272,12 +287,12 @@ function statusMascotSvg(view, png) {
 
 /** Needs You key with mascot: standby (dimmed band), alert (green "APROVAR", count), offline. */
 function needsMascotSvg(view, png, frame = 0) {
-  if (view.online === false) return mascotKeySvg(png, { label: "ORCA FECHADO", color: C.dim, dim: true });
-  if (!view.count) return mascotKeySvg(png, { label: "EM ESPERA", color: C.dim });
+  if (view.online === false) return mascotKeySvg(png, { label: T.closed(), color: C.dim, dim: true });
+  if (!view.count) return mascotKeySvg(png, { label: T.standby(), color: C.dim });
   const pulse = 0.5 + 0.5 * Math.sin(((frame % 10) / 10) * Math.PI * 2);
   const f = view.first || {};
   return mascotKeySvg(png, {
-    label: f.isActiveWorkspace ? "APROVAR" : "IR AO AGENTE",
+    label: f.isActiveWorkspace ? T.approve() : T.goto(),
     color: C.approve,
     right: view.count > 1 ? `×${view.count}` : "",
     accent: C.approve,
@@ -290,7 +305,7 @@ function denyMascotSvg(view, png, frame = 0) {
   const pulse = 0.5 + 0.5 * Math.sin(((frame % 10) / 10) * Math.PI * 2);
   const f = view.first || {};
   return mascotKeySvg(png, {
-    label: f.isActiveWorkspace ? "NEGAR" : "IR AO AGENTE",
+    label: f.isActiveWorkspace ? T.deny() : T.goto(),
     color: C.danger,
     right: view.count > 1 ? `×${view.count}` : "",
     accent: C.danger,
@@ -303,12 +318,12 @@ function denySvg(view, frame = 0) {
   const cx = KEY / 2;
   const pulse = 0.5 + 0.5 * Math.sin(((frame % 10) / 10) * Math.PI * 2);
   const f = view.first || {};
-  const inner = header("NEGAR", C.danger, { right: view.count > 1 ? `×${view.count}` : "" }) +
+  const inner = header(T.deny(), C.danger, { right: view.count > 1 ? `×${view.count}` : "" }) +
     `<circle cx="${cx}" cy="88" r="${(44 + pulse * 6).toFixed(1)}" fill="${C.danger}" fill-opacity="${(0.07 + pulse * 0.1).toFixed(2)}"/>` +
     `<circle cx="${cx}" cy="88" r="40" fill="${C.danger}" fill-opacity="0.18" stroke="${C.danger}" stroke-width="3"/>` +
     `<path d="M${cx - 16} 72l32 32M${cx + 16} 72l-32 32" stroke="${C.danger}" stroke-width="7" stroke-linecap="round"/>` +
-    txt(cx, 151, clip([f.agentName, f.workspace].filter(Boolean).join(" · ") || "Agente aguardando", 22), { size: 13, weight: 700, fill: C.text }) +
-    chip(cx, 162, f.isActiveWorkspace ? "NEGAR (ESC)" : "IR AO AGENTE", C.danger, { size: 11, pad: 8 });
+    txt(cx, 151, clip([f.agentName, f.workspace].filter(Boolean).join(" · ") || T.waiting(), 22), { size: 13, weight: 700, fill: C.text }) +
+    chip(cx, 162, f.isActiveWorkspace ? L("NEGAR (ESC)", "DENY (ESC)") : T.goto(), C.danger, { size: 11, pad: 8 });
   return keyShell(inner, { accent: C.danger, glow: pulse });
 }
 
@@ -326,26 +341,26 @@ function needsSvg(view, frame = 0) {
   if (view.online === false) {
     return keyShell(header("NEEDS YOU", C.dim) +
       glyph("bell", cx, 90, 52, C.dim, 2) +
-      txt(cx, 154, "ORCA FECHADO", { size: 17, weight: 800, fill: C.sub }) +
-      txt(cx, 175, "Abra o Orca", { size: 12, fill: C.dim }));
+      txt(cx, 154, T.closed(), { size: 17, weight: 800, fill: C.sub }) +
+      txt(cx, 175, T.open(), { size: 12, fill: C.dim }));
   }
   if (!view.count) {
     return keyShell(header("NEEDS YOU", C.dim) +
       `<circle cx="${cx}" cy="90" r="36" fill="none" stroke="${C.line}" stroke-width="3"/>` +
       glyph("check", cx, 90, 40, C.dim, 2.4) +
-      txt(cx, 154, "EM ESPERA", { size: 18, weight: 800, fill: C.sub }) +
-      txt(cx, 175, "Nada pendente", { size: 12, fill: C.dim }), { dimmed: true });
+      txt(cx, 154, T.standby(), { size: 18, weight: 800, fill: C.sub }) +
+      txt(cx, 175, L("Nada pendente", "Nothing pending"), { size: 12, fill: C.dim }), { dimmed: true });
   }
   const t = (frame % 10) / 10;
   const pulse = 0.5 + 0.5 * Math.sin(t * Math.PI * 2);
   const f = view.first || {};
-  const action = f.isActiveWorkspace ? "APROVAR" : "IR AO AGENTE";
+  const action = f.isActiveWorkspace ? T.approve() : T.goto();
   const G = C.approve;
   const inner = header("NEEDS YOU", G) +
     `<circle cx="${cx}" cy="88" r="${(44 + pulse * 6).toFixed(1)}" fill="${G}" fill-opacity="${(0.07 + pulse * 0.1).toFixed(2)}"/>` +
     `<circle cx="${cx}" cy="88" r="40" fill="${G}" fill-opacity="0.18" stroke="${G}" stroke-width="3"/>` +
     txt(cx, 104, String(view.count), { size: 46, weight: 800, fill: G }) +
-    txt(cx, 151, clip([f.agentName, f.workspace].filter(Boolean).join(" · ") || "Agente aguardando", 22), { size: 13, weight: 700, fill: C.text }) +
+    txt(cx, 151, clip([f.agentName, f.workspace].filter(Boolean).join(" · ") || T.waiting(), 22), { size: 13, weight: 700, fill: C.text }) +
     chip(cx, 162, action, G, { size: 11, pad: 8 });
   return keyShell(inner, { accent: G, glow: pulse });
 }
@@ -355,18 +370,18 @@ function needsSvg(view, frame = 0) {
 function fleetSvg(view) {
   const cx = KEY / 2;
   if (view.online === false) {
-    return keyShell(header("FROTA", C.dim) + glyph("fleet", cx, 90, 52, C.dim, 2) +
-      txt(cx, 154, "ORCA FECHADO", { size: 17, weight: 800, fill: C.sub }) +
-      txt(cx, 175, "Abra o Orca", { size: 12, fill: C.dim }));
+    return keyShell(header(L("FROTA", "FLEET"), C.dim) + glyph("fleet", cx, 90, 52, C.dim, 2) +
+      txt(cx, 154, T.closed(), { size: 17, weight: 800, fill: C.sub }) +
+      txt(cx, 175, T.open(), { size: 12, fill: C.dim }));
   }
   const c = view.counts || {};
   const cells = [
-    { n: c.needs || 0, label: "PRECISA", color: C.needs },
-    { n: c.executing || 0, label: "EXECUTA", color: C.executing },
-    { n: c.thinking || 0, label: "PENSA", color: C.thinking },
-    { n: c.done || 0, label: "PRONTO", color: C.done },
+    { n: c.needs || 0, label: L("PRECISA", "NEEDS"), color: C.needs },
+    { n: c.executing || 0, label: L("EXECUTA", "RUNNING"), color: C.executing },
+    { n: c.thinking || 0, label: L("PENSA", "THINKING"), color: C.thinking },
+    { n: c.done || 0, label: L("PRONTO", "DONE"), color: C.done },
   ];
-  let inner = header("FROTA", c.needs ? C.needs : C.brand);
+  let inner = header(L("FROTA", "FLEET"), c.needs ? C.needs : C.brand);
   cells.forEach((cell, i) => {
     const x = 16 + (i % 2) * 84;
     const y = 48 + Math.floor(i / 2) * 70;
@@ -412,19 +427,19 @@ function usageSvg(provider, sectionIndex = -1, { dial = false, now = Date.now(),
   let accent = null;
   if (!online) {
     body = glyph("usage", cx, cy, R * 1.1, C.dim, 2) +
-      txt(cx, dial ? 118 : 160, "ORCA FECHADO", { size: dial ? 11 : 15, weight: 800, fill: C.sub }) +
-      txt(cx, dial ? 130 : 178, "Abra o Orca", { size: dial ? 9 : 11, fill: C.dim });
+      txt(cx, dial ? 118 : 160, T.closed(), { size: dial ? 11 : 15, weight: 800, fill: C.sub }) +
+      txt(cx, dial ? 130 : 178, T.open(), { size: dial ? 9 : 11, fill: C.dim });
   } else if (p.status === "unavailable" || p.status === "unknown" || (!sec && !p.prepaid && !p.configured)) {
     body = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${C.line}" stroke-width="${dial ? 5 : 7}" stroke-dasharray="3 7"/>` +
       txt(cx, cy + (dial ? 5 : 7), "—", { size: dial ? 18 : 26, weight: 700, fill: C.dim }) +
-      txt(cx, dial ? 118 : 160, "NÃO CONECTADO", { size: dial ? 10 : 14, weight: 800, fill: C.sub }) +
-      txt(cx, dial ? 130 : 178, dial ? "Orca › Contas" : "Conecte em Orca › Contas", { size: dial ? 9 : 11, fill: C.dim });
+      txt(cx, dial ? 118 : 160, L("NÃO CONECTADO", "NOT CONNECTED"), { size: dial ? 10 : 14, weight: 800, fill: C.sub }) +
+      txt(cx, dial ? 130 : 178, dial ? L("Orca › Contas", "Orca › Accounts") : L("Conecte em Orca › Contas", "Connect in Orca › Accounts"), { size: dial ? 9 : 11, fill: C.dim });
   } else if (p.prepaid && !sec) {
     body = glyph("usage", cx, cy - 6, R, p.color, 2.2) +
       txt(cx, cy + (dial ? 26 : 36), p.prepaid, { size: dial ? 13 : 19, weight: 800, fill: C.text }) +
-      txt(cx, dial ? 128 : 176, "Saldo pré-pago", { size: dial ? 9 : 12, fill: C.sub });
+      txt(cx, dial ? 128 : 176, L("Saldo pré-pago", "Prepaid balance"), { size: dial ? 9 : 12, fill: C.sub });
   } else if (!sec) {
-    const label = p.status === "error" ? "ERRO" : p.status === "fetching" ? "ATUALIZANDO" : "SEM DADOS";
+    const label = p.status === "error" ? L("ERRO", "ERROR") : p.status === "fetching" ? L("ATUALIZANDO", "UPDATING") : L("SEM DADOS", "NO DATA");
     body = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${C.line}" stroke-width="${dial ? 5 : 7}"/>` +
       txt(cx, cy + 6, "…", { size: dial ? 18 : 24, weight: 800, fill: C.sub }) +
       txt(cx, dial ? 120 : 162, label, { size: dial ? 11 : 15, weight: 800, fill: p.status === "error" ? C.danger : C.sub });
@@ -436,13 +451,16 @@ function usageSvg(provider, sectionIndex = -1, { dial = false, now = Date.now(),
     const stale = p.status === "error"; // last refresh failed: numbers are from the previous reading
     body = ring(cx, cy, R, sec.usedPercent, col, dial ? 6 : 9) +
       txt(cx, cy + (dial ? 6 : 8), `${Math.round(sec.usedPercent)}%`, { size: dial ? 19 : 28, weight: 800, fill: C.text }) +
-      txt(cx, cy + (dial ? 18 : 25), "usado", { size: dial ? 8 : 10, weight: 600, fill: C.sub });
+      txt(cx, cy + (dial ? 18 : 25), L("usado", "used"), { size: dial ? 8 : 10, weight: 600, fill: C.sub });
+    const free = L(`${left}% livre`, `${left}% left`);
+    const old = L("dados anteriores", "previous data");
+    const renews = reset === "renovando" ? L("renovando", "renewing") : reset ? L(`renova ${reset}`, `resets ${reset}`) : "";
     if (dial) {
-      body += txt(cx, 118, clip(sec.label, 18), { size: 9.5, weight: 700, fill: C.text }) +
-        txt(cx, 130, stale ? "dados anteriores" : reset ? `renova ${reset}` : `${left}% livre`, { size: 9, fill: C.sub });
+      body += txt(cx, 118, clip(secLabel(sec.label), 18), { size: 9.5, weight: 700, fill: C.text }) +
+        txt(cx, 130, stale ? old : renews || free, { size: 9, fill: C.sub });
     } else {
-      body += txt(cx, 162, clip(sec.label, 22), { size: 13, weight: 700, fill: C.text }) +
-        txt(cx, 180, stale ? `${left}% livre · dados anteriores` : reset ? `${left}% livre · renova ${reset}` : `${left}% livre`, { size: 11, weight: 500, fill: C.sub });
+      body += txt(cx, 162, clip(secLabel(sec.label), 22), { size: 13, weight: 700, fill: C.text }) +
+        txt(cx, 180, stale ? `${free} · ${old}` : renews ? `${free} · ${renews}` : free, { size: 11, weight: 500, fill: C.sub });
     }
     if (sec.usedPercent >= 90) accent = C.danger;
     else if (sec.usedPercent >= 75) accent = C.needs;
@@ -452,14 +470,14 @@ function usageSvg(provider, sectionIndex = -1, { dial = false, now = Date.now(),
 
 /** Up to 4 providers as compact bars. */
 function usageBoardSvg(providers, { page = 0, pages = 1, online = true, now = Date.now() } = {}) {
-  let inner = header("USO", C.brand, { right: pages > 1 ? `${page + 1}/${pages}` : "ORCA" });
+  let inner = header(L("USO", "USAGE"), C.brand, { right: pages > 1 ? `${page + 1}/${pages}` : "ORCA" });
   if (!online) {
     return keyShell(inner + glyph("usage", 98, 92, 52, C.dim, 2) +
-      txt(98, 154, "ORCA FECHADO", { size: 17, weight: 800, fill: C.sub }) + txt(98, 175, "Abra o Orca", { size: 12, fill: C.dim }));
+      txt(98, 154, T.closed(), { size: 17, weight: 800, fill: C.sub }) + txt(98, 175, T.open(), { size: 12, fill: C.dim }));
   }
   if (!providers.length) {
     return keyShell(inner + glyph("usage", 98, 92, 52, C.dim, 2) +
-      txt(98, 154, "SEM CONTAS", { size: 17, weight: 800, fill: C.sub }) + txt(98, 175, "Conecte em Orca › Contas", { size: 11, fill: C.dim }));
+      txt(98, 154, L("SEM CONTAS", "NO ACCOUNTS"), { size: 17, weight: 800, fill: C.sub }) + txt(98, 175, L("Conecte em Orca › Contas", "Connect in Orca › Accounts"), { size: 11, fill: C.dim }));
   }
   let worst = 0;
   providers.slice(0, 4).forEach((p, i) => {
@@ -480,7 +498,7 @@ function usageBoardSvg(providers, { page = 0, pages = 1, online = true, now = Da
 
 // ---------------------------------------------------------------- shortcuts & dials
 
-function shortcutSvg({ glyph: g = "keyboard", label = "ATALHO", keys = "", accent = C.brand, flash = false } = {}) {
+function shortcutSvg({ glyph: g = "keyboard", label = L("ATALHO", "SHORTCUT"), keys = "", accent = C.brand, flash = false } = {}) {
   const cx = KEY / 2;
   const inner =
     `<circle cx="${cx}" cy="80" r="44" fill="${accent}" fill-opacity="${flash ? 0.32 : 0.12}"/>` +
@@ -554,13 +572,13 @@ function agentMark(meta, cx, cy, size) {
 function agentSvg({ meta, surface = "", label = "", flash = false, busy = false } = {}) {
   const cx = KEY / 2;
   const name = String(label || meta.name || "").toUpperCase();
-  const surf = surface === "terminal" ? "TERMINAL" : surface === "chat" ? "CHAT" : "PADRÃO";
+  const surf = surface === "terminal" ? "TERMINAL" : surface === "chat" ? "CHAT" : L("PADRÃO", "DEFAULT");
   const surfColor = surface === "terminal" ? C.executing : surface === "chat" ? C.thinking : C.sub;
   const inner =
     (flash ? `<circle cx="${cx}" cy="78" r="50" fill="${meta.color}" fill-opacity="0.22"/>` : "") +
     agentMark(meta, cx, 78, 72) +
     txt(cx, 146, clip(name, 13), { size: name.length > 10 ? 15 : 18, weight: 800, fill: C.text }) +
-    chip(cx, 158, busy ? "ABRINDO…" : surf, busy ? C.needs : surfColor, { size: 11, pad: 9, fillOpacity: 0.14 });
+    chip(cx, 158, busy ? L("ABRINDO…", "OPENING…") : surf, busy ? C.needs : surfColor, { size: 11, pad: 9, fillOpacity: 0.14 });
   return keyShell(inner, { accent: flash || busy ? meta.color : null, glow: flash ? 0.8 : 0 });
 }
 

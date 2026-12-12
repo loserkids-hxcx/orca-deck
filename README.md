@@ -27,6 +27,7 @@ A **Ulanzi Studio** plugin and ready-made presets that turn the **Ulanzi D200X**
 - **70+ Orca shortcuts** with the official Windows *and* macOS keymaps. Custom keys, typed prompts and macros are also supported.
 - **Dials:** worktrees, tabs, terminal tabs, panes, changes, history, bot items and zoom.
 - **App-linked preset:** the deck switches to the "Orca" profile by itself whenever Orca is in focus.
+- **English or Portuguese:** keys, shortcuts and panels follow Ulanzi Studio's language (Studio in Portuguese = Portuguese keys, any other language = English). To pick another one, use **Orca Deck language** in any key's panel; it applies to every key at once.
 - **Optional extras (off by default):** animated pixel mascots, seasonal outfits and wide-screen backgrounds. See [Mascots and wide screen](#mascots-and-the-wide-screen).
 
 ![Animated keys: thinking, executing, approve, deny and Open Orca](docs/media/keys.gif)
@@ -133,7 +134,7 @@ The D200X wide screen (key `3_2`) belongs to the system: Studio draws your clock
 
 Other backgrounds you can generate on your machine:
 
-- **Mascot parade** (the wide screen at the top of this page): `node scripts/make-parade.js` (add `--season auto` for holiday outfits) creates `orca-deck/mascot-parade.gif`. Choose it as the background in Studio, or pick the *"Desfile da data"* seasonal mode. Needs the mascot pack.
+- **Mascot parade** (the wide screen at the top of this page): `node scripts/make-parade.js` (add `--season auto` for holiday outfits) creates `orca-deck/mascot-parade.gif`. Choose it as the background in Studio, or pick the *"Holiday parade"* seasonal mode. Needs the mascot pack.
 - **Orca aquarium** (the wide screen in the key overview above): `node scripts/make-aquarium.js` renders the orca.dev screensaver into `orca-deck/orca-aquarium.gif` (use `--scale 2` for chunkier pixels). The animation is downloaded from orca.dev when you run it.
 - **Activity mascot over your background** (experimental, off by default): the mascot of the agent's current activity, composed in a corner of your background.
 

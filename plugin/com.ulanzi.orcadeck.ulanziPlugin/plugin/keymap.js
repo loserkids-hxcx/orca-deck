@@ -1,5 +1,7 @@
 "use strict";
 
+const { L } = require("./i18n");
+
 /**
  * Orca default keybindings, taken from Orca's own source
  * (src/shared/keybindings/definitions-core-*.ts). "Mod" = Ctrl on Windows/Linux, Cmd on macOS.
@@ -78,6 +80,73 @@ const COMMANDS = [
   { id: "browserReload", group: "Editor e revisão", label: "Recarregar navegador", short: "RELOAD", glyph: "refresh", keys: "Mod+R" },
 ];
 
+
+/** English texts per command id: [label, short]. Portuguese stays in COMMANDS. */
+const EN = {
+  approve: ["Approve / Send", "APPROVE"],
+  interrupt: ["Interrupt agent", "STOP"],
+  toggleChat: ["Chat UI / Terminal", "CHAT / TERM"],
+  dictation: ["Voice dictation", "DICTATE"],
+  newAgentTab: ["New agent tab", "NEW AGENT"],
+  copyContext: ["Copy context", "CONTEXT"],
+  floatingTerminal: ["Floating terminal", "FLOATING"],
+  botPrev: ["Previous bot item", "BOT ↑"],
+  botNext: ["Next bot item", "BOT ↓"],
+  plugins: ["Open plugins", "PLUGINS"],
+  searchEverything: ["Search everything", "SEARCH"],
+  createWorkspace: ["Create workspace / worktree", "NEW WS"],
+  quickOpen: ["Go to file", "FILE"],
+  worktreeUp: ["Previous worktree", "WS ↑"],
+  worktreeDown: ["Next worktree", "WS ↓"],
+  historyBack: ["History: back", "BACK"],
+  historyForward: ["History: forward", "FORWARD"],
+  focusWorktreeList: ["Focus worktree list", "WS LIST"],
+  newTerminal: ["New terminal tab", "NEW TERM"],
+  closeTab: ["Close tab", "CLOSE"],
+  reopenTab: ["Reopen closed tab", "REOPEN"],
+  nextTab: ["Next tab", "TAB →"],
+  prevTab: ["Previous tab", "← TAB"],
+  nextTerminalTab: ["Next terminal", "TERM →"],
+  prevTerminalTab: ["Previous terminal", "← TERM"],
+  recentTab: ["Recent tab", "RECENT"],
+  newBrowserTab: ["New browser tab", "BROWSER"],
+  newMarkdown: ["New Markdown note", "MARKDOWN"],
+  splitRight: ["Split right", "SPLIT →"],
+  splitDown: ["Split down", "SPLIT ↓"],
+  focusNextPane: ["Next pane", "PANE →"],
+  focusPrevPane: ["Previous pane", "← PANE"],
+  expandPane: ["Expand / collapse pane", "EXPAND"],
+  toggleSidebar: ["Sidebar", "SIDEBAR"],
+  rightSidebar: ["Right sidebar", "RIGHT PANEL"],
+  explorer: ["File explorer", "EXPLORER"],
+  searchFiles: ["Search in files", "FIND IN FILES"],
+  sourceControl: ["Source control", "GIT"],
+  zoomIn: ["Zoom +", "ZOOM +"],
+  zoomOut: ["Zoom −", "ZOOM −"],
+  zoomReset: ["Zoom 100%", "ZOOM 100%"],
+  settings: ["Settings", "SETTINGS"],
+  forceReload: ["Reload window", "RELOAD"],
+  find: ["Find", "FIND"],
+  replace: ["Replace", "REPLACE"],
+  save: ["Save", "SAVE"],
+  markdownPreview: ["Markdown preview", "PREVIEW"],
+  nextChange: ["Next change", "CHANGE ↓"],
+  prevChange: ["Previous change", "CHANGE ↑"],
+  addReviewNote: ["Review note", "NOTE"],
+  wordWrap: ["Word wrap", "WRAP"],
+  browserReload: ["Reload browser", "RELOAD"],
+};
+for (let n = 1; n <= 9; n++) EN[`workspace${n}`] = [`Workspace ${n}`, "WORKSPACE"];
+for (let n = 1; n <= 5; n++) EN[`tab${n}`] = [`Tab ${n}`, "TAB"];
+const GROUP_EN = { Agente: "Agent", Workspaces: "Workspaces", Abas: "Tabs", "Painéis": "Panes", "Visualização": "View", "Editor e revisão": "Editor & review" };
+const DIAL_EN = { worktrees: "Worktrees", tabs: "Tabs", terminals: "Terminals", panes: "Panes", changes: "Changes", history: "History", bot: "Bot items", zoom: "Zoom" };
+
+/** Texts in the current plugin language. */
+const cmdLabel = (c) => (c ? L(c.label, EN[c.id]?.[0] || c.label) : "");
+const cmdShort = (c) => (c ? L(c.short, EN[c.id]?.[1] || c.short) : "");
+const cmdGroup = (c) => (c ? L(c.group, GROUP_EN[c.group] || c.group) : "");
+const dialLabel = (id, p = DIAL_PRESETS[id]) => (p ? L(p.label, DIAL_EN[id] || p.label) : "");
+
 const COMMAND_BY_ID = Object.fromEntries(COMMANDS.map((c) => [c.id, c]));
 
 /** Dial presets: rotate left / right / push. */
@@ -112,7 +181,8 @@ function commandKeys(id, platform = process.platform) {
 
 function commandsForPlatform(platform = process.platform) {
   return COMMANDS.filter((c) => resolveKeys(c.keys, platform)).map((c) => ({
-    id: c.id, group: c.group, label: c.label, short: c.short, glyph: c.glyph, keys: resolveKeys(c.keys, platform),
+    id: c.id, group: cmdGroup(c), label: cmdLabel(c), short: cmdShort(c), glyph: c.glyph, keys: resolveKeys(c.keys, platform),
+    groupEn: GROUP_EN[c.group] || c.group, labelEn: EN[c.id]?.[0] || c.label,
   }));
 }
 
@@ -124,4 +194,4 @@ function displayKeys(combo, platform = process.platform) {
   return combo.split("+").map((p) => sym[p] || p).join("");
 }
 
-module.exports = { COMMANDS, COMMAND_BY_ID, DIAL_PRESETS, resolveKeys, commandKeys, commandsForPlatform, displayKeys, platformKey };
+module.exports = { COMMANDS, COMMAND_BY_ID, DIAL_PRESETS, EN, GROUP_EN, DIAL_EN, cmdLabel, cmdShort, cmdGroup, dialLabel, resolveKeys, commandKeys, commandsForPlatform, displayKeys, platformKey };

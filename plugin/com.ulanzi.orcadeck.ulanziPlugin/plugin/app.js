@@ -7,7 +7,8 @@ const { OrcaService } = require("./orca-service");
 const { InspectorBridge } = require("./inspector-bridge");
 const { createInputBridge } = require("./input");
 const { createAction } = require("./actions");
-const { commandsForPlatform, DIAL_PRESETS, platformKey } = require("./keymap");
+const { commandsForPlatform, DIAL_PRESETS, platformKey, dialLabel } = require("./keymap");
+const { resolveLang, setLang, getLang, L } = require("./i18n");
 const { PROVIDERS } = require("./orca-state");
 const { AGENTS } = require("./agents");
 const { MascotPack } = require("./mascots");
@@ -32,6 +33,7 @@ class OrcaDeckApp extends DeckApp {
     this.orca = new OrcaService({ logger: (l, m) => this.log(l, m) });
     this.mascots = new MascotPack({ logger: (l, m) => this.log(l, m) });
     this.prefs = new Prefs(this.mascots.dataDir);
+    this.applyLang();
     this.wide = new WideScreen({
       mascots: this.mascots,
       dataDir: this.mascots.dataDir,
@@ -68,6 +70,14 @@ class OrcaDeckApp extends DeckApp {
     this._seasonId = this.season()?.id || "";
     this._seasonTimer = setInterval(() => this.checkSeason(), 10 * 60 * 1000);
     this._seasonTimer.unref?.();
+  }
+
+  /** One language for every key: prefs.lang, or Ulanzi Studio's language when "auto". */
+  applyLang() {
+    const lang = setLang(resolveLang(this.prefs.get("lang"), this.language));
+    if (lang !== this._lang) this.log("info", `Language: ${lang} (pref ${this.prefs.get("lang")}, Studio "${this.language}")`);
+    this._lang = lang;
+    return lang;
   }
 
   /** Active seasonal theme (null when the option is off or no holiday today). */
@@ -154,7 +164,9 @@ class OrcaDeckApp extends DeckApp {
       },
       action: action ? action.inspectorStatus() : null,
       wide: this.wide.status(),
-      prefs: { ...this.prefs.values, region: resolveRegion(this.prefs.get("seasonRegion")), season: this.season()?.name || "" },
+      prefs: { ...this.prefs.values, region: resolveRegion(this.prefs.get("seasonRegion")), season: (this.season() && L(this.season().name, this.season().nameEn || this.season().name)) || "" },
+      lang: getLang(),
+      studioLang: this.language,
       mascots: this.mascots.installed,
     };
   }
@@ -164,7 +176,7 @@ class OrcaDeckApp extends DeckApp {
       case "catalog":
         return {
           commands: commandsForPlatform(),
-          dialPresets: Object.entries(DIAL_PRESETS).map(([id, p]) => ({ id, label: p.label })),
+          dialPresets: Object.entries(DIAL_PRESETS).map(([id, p]) => ({ id, label: dialLabel(id, p) })),
           providers: PROVIDERS.map((p) => ({ key: p.key, name: p.name })),
           agents: AGENTS.map((a) => ({ id: a.id, name: a.name })),
         };
@@ -176,10 +188,12 @@ class OrcaDeckApp extends DeckApp {
         return this.playAlert(String(body.sound || "chime"));
       case "setPrefs": {
         const patch = {};
-        for (const k of ["seasonal", "seasonRegion", "seasonForce", "seasonWide"]) if (k in body) patch[k] = body[k];
+        for (const k of ["seasonal", "seasonRegion", "seasonForce", "seasonWide", "lang"]) if (k in body) patch[k] = body[k];
+        const before = getLang();
         if (this.prefs.set(patch)) {
           this._seasonId = null;
           this.checkSeason();
+          if (this.applyLang() !== before) this._broadcast("render");
         }
         return true;
       }

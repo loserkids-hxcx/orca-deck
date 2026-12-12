@@ -2,22 +2,22 @@
 <html lang="pt">
 <head>
   <meta charset="utf-8" />
-  <title>Cota de Uso</title>
+  <title data-en="Usage Quota">Cota de Uso</title>
   <link rel="stylesheet" href="pi.css" />
 </head>
 <body>
   <div class="pi-wrap">
     <div class="card">
-      <div class="card-title">Conexão</div>
+      <div class="card-title" data-en="Connection">Conexão</div>
       <div class="status-box" id="conn-status">Conectando…</div>
       <div class="status-box" id="orca-status">Verificando Orca…</div>
     </div>
     <form id="pi-form" class="card" onsubmit="return false">
-      <div class="card-title">Cota de uso</div>
+      <div class="card-title" data-en="Usage quota">Cota de uso</div>
       <div class="row">
-        <label for="provider">Provedor</label>
+        <label for="provider" data-en="Provider">Provedor</label>
         <select id="provider" name="provider">
-          <option value="auto">Automático (provedores conectados)</option>
+          <option value="auto" data-en="Automatic (connected providers)">Automático (provedores conectados)</option>
           <option value="claude">Claude</option>
           <option value="codex">Codex</option>
           <option value="gemini">Gemini</option>
@@ -34,26 +34,28 @@
         </select>
       </div>
       <div class="row">
-        <label for="window">Janela inicial</label>
+        <label for="window" data-en="Starting window">Janela inicial</label>
         <select id="window" name="window">
-          <option value="peak">A mais próxima do limite</option>
-          <option value="first">A primeira (ex.: sessão 5h)</option>
+          <option value="peak" data-en="The one closest to the limit">A mais próxima do limite</option>
+          <option value="first" data-en="The first one (e.g. 5h session)">A primeira (ex.: sessão 5h)</option>
         </select>
       </div>
       <div class="status-box" id="live">—</div>
-      <div class="hint">Os mesmos dados da barra de uso do Orca. Toque: alterna janelas (sessão, semanal, mensal, buckets). Segure: pede ao Orca para atualizar este provedor. No Dial: girar alterna, apertar atualiza.</div>
-      <div class="hint">Provedor <b>não conectado</b>? Conecte a conta em Orca › Configurações › Contas. Nenhuma credencial passa pelo plugin.</div>
-      <div class="btn-row"><button type="button" id="refresh">Atualizar agora</button></div>
+      <div class="hint" data-en="The same data as Orca's usage bar. Tap: cycles windows (session, weekly, monthly, buckets). Hold: asks Orca to refresh this provider. On a dial: rotate cycles, press refreshes.">Os mesmos dados da barra de uso do Orca. Toque: alterna janelas (sessão, semanal, mensal, buckets). Segure: pede ao Orca para atualizar este provedor. No Dial: girar alterna, apertar atualiza.</div>
+      <div class="hint" data-en="Provider &lt;b&gt;not connected&lt;/b&gt;? Connect the account in Orca › Settings › Accounts. No credential goes through the plugin.">Provedor <b>não conectado</b>? Conecte a conta em Orca › Configurações › Contas. Nenhuma credencial passa pelo plugin.</div>
+      <div class="hint" data-en="Border: yellow = 75% or more used · red = 90% or more used.">Borda: amarela = 75% ou mais usado · vermelha = 90% ou mais usado.</div>
+      <div class="btn-row"><button type="button" id="refresh" data-en="Refresh now">Atualizar agora</button></div>
     </form>
   </div>
   <script src="common.js"></script>
   <script>
-    const ST = { ok: "conectado", unavailable: "não conectado", error: "erro", fetching: "atualizando", idle: "aguardando", unknown: "—" };
+    const L = OrcaPI.L;
+    const ST = () => ({ ok: L("conectado", "connected"), unavailable: L("não conectado", "not connected"), error: L("erro", "error"), fetching: L("atualizando", "updating"), idle: L("aguardando", "waiting"), unknown: "—" });
     OrcaPI.init({
       onStatus(st) {
         const a = st.action || {};
         document.getElementById("live").textContent = a.provider
-          ? `${a.provider}: ${ST[a.status] || a.status}${a.peak != null ? " · pico " + a.peak + "%" : ""}${a.sections ? " · " + a.sections + " janela(s)" : ""}`
+          ? `${a.provider}: ${ST()[a.status] || a.status}${a.peak != null ? L(" · pico ", " · peak ") + a.peak + "%" : ""}${a.sections ? " · " + a.sections + L(" janela(s)", " window(s)") : ""}`
           : "—";
       },
     });

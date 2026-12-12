@@ -1,5 +1,7 @@
 "use strict";
 
+const { L } = require("./i18n");
+
 /**
  * Pure helpers that turn Orca RPC payloads into small, display-ready snapshots.
  * No I/O here, so everything is unit-testable (see scripts/test-smoke.js).
@@ -32,7 +34,7 @@ function agentLabel(type) {
     deepseek: "DeepSeek", zcode: "ZCode", muse: "Muse", minimax: "MiniMax", devin: "Devin", hermes: "Hermes",
   };
   const k = String(type || "").toLowerCase();
-  return map[k] || (k ? k.charAt(0).toUpperCase() + k.slice(1) : "Agente");
+  return map[k] || (k ? k.charAt(0).toUpperCase() + k.slice(1) : L("Agente", "Agent"));
 }
 
 /** worktree.ps result -> { agents, counts, primary, needs, workspaces } */

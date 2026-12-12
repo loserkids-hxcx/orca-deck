@@ -2,35 +2,36 @@
 <html lang="pt">
 <head>
   <meta charset="utf-8" />
-  <title>Painel de Uso</title>
+  <title data-en="Usage Board">Painel de Uso</title>
   <link rel="stylesheet" href="pi.css" />
 </head>
 <body>
   <div class="pi-wrap">
     <div class="card">
-      <div class="card-title">Conexão</div>
+      <div class="card-title" data-en="Connection">Conexão</div>
       <div class="status-box" id="conn-status">Conectando…</div>
       <div class="status-box" id="orca-status">Verificando Orca…</div>
     </div>
     <form id="pi-form" class="card" onsubmit="return false">
-      <div class="card-title">Painel de uso</div>
+      <div class="card-title" data-en="Usage board">Painel de uso</div>
       <div class="row">
-        <label for="show">Provedores</label>
+        <label for="show" data-en="Providers">Provedores</label>
         <select id="show" name="show">
-          <option value="connected">Somente os conectados</option>
-          <option value="all">Todos os 13 provedores do Orca</option>
+          <option value="connected" data-en="Connected ones only">Somente os conectados</option>
+          <option value="all" data-en="All 13 Orca providers">Todos os 13 provedores do Orca</option>
         </select>
       </div>
       <div class="status-box" id="live">—</div>
-      <div class="hint">Até 4 provedores por página, ordem igual à do Orca. Toque: próxima página. Segure: atualizar.</div>
+      <div class="hint" data-en="Up to 4 providers per page, in Orca's order. Tap: next page. Hold: refresh.">Até 4 provedores por página, ordem igual à do Orca. Toque: próxima página. Segure: atualizar.</div>
     </form>
   </div>
   <script src="common.js"></script>
   <script>
+    const L = OrcaPI.L;
     OrcaPI.init({
       onStatus(st) {
         const a = st.action || {};
-        document.getElementById("live").textContent = a.online ? `${a.connected} provedor(es) na lista` : "Orca offline";
+        document.getElementById("live").textContent = a.online ? L(`${a.connected} provedor(es) na lista`, `${a.connected} provider(s) listed`) : "Orca offline";
       },
     });
   </script>

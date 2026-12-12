@@ -2,7 +2,8 @@
 
 const { BaseAction } = require("../libs/core/ulanzi-app");
 const art = require("./orca-art");
-const { COMMAND_BY_ID, DIAL_PRESETS, commandKeys, displayKeys } = require("./keymap");
+const { COMMAND_BY_ID, DIAL_PRESETS, commandKeys, displayKeys, cmdShort, cmdLabel, dialLabel } = require("./keymap");
+const { L } = require("./i18n");
 const { PROVIDER_BY_KEY, peakSection } = require("./orca-state");
 const { agentMeta } = require("./agents");
 const { mascotState, VariantRotator } = require("./mascots");
@@ -208,7 +209,7 @@ class StatusAction extends OrcaAction {
 
   onLongPress() {
     this.app.orca.refreshAgentsSoon();
-    this.app.toast("Orca: status atualizado");
+    this.app.toast(L("Orca: status atualizado", "Orca: status refreshed"));
   }
 
   onDialDown() {
@@ -435,7 +436,7 @@ class UsageAction extends OrcaAction {
 
   async onLongPress() {
     const p = this.provider();
-    this.app.toast(`Atualizando uso: ${p.name}`);
+    this.app.toast(L(`Atualizando uso: ${p.name}`, `Refreshing usage: ${p.name}`));
     await this.app.orca.pollUsage({ refreshProvider: p.key });
   }
 
@@ -490,7 +491,7 @@ class UsageBoardAction extends OrcaAction {
   }
 
   async onLongPress() {
-    this.app.toast("Atualizando uso dos provedores…");
+    this.app.toast(L("Atualizando uso dos provedores…", "Refreshing provider usage…"));
     await this.app.orca.pollUsage();
   }
 
@@ -512,11 +513,11 @@ class ShortcutAction extends OrcaAction {
     const cmd = COMMAND_BY_ID[this.settings.command || "toggleChat"] || COMMAND_BY_ID.toggleChat;
     if (mode === "command") {
       const keys = commandKeys(cmd.id);
-      return { mode, glyph: cmd.glyph, label: this.settings.label || cmd.short, keys, steps: keys ? [{ op: "keys", value: keys }] : [] };
+      return { mode, glyph: cmd.glyph, label: this.settings.label || cmdShort(cmd), keys, steps: keys ? [{ op: "keys", value: keys }] : [] };
     }
     if (mode === "keys") {
       const keys = String(this.settings.keys || "").trim();
-      return { mode, glyph: "keyboard", label: this.settings.label || "ATALHO", keys, steps: keys ? [{ op: "keys", value: keys }] : [] };
+      return { mode, glyph: "keyboard", label: this.settings.label || L("ATALHO", "SHORTCUT"), keys, steps: keys ? [{ op: "keys", value: keys }] : [] };
     }
     if (mode === "text") {
       const text = String(this.settings.text || "");
@@ -525,7 +526,7 @@ class ShortcutAction extends OrcaAction {
       return { mode, glyph: "text", label: this.settings.label || "PROMPT", keys: "", steps };
     }
     const steps = parseMacro(this.settings.macro);
-    return { mode, glyph: "macro", label: this.settings.label || "MACRO", keys: steps.length ? `${steps.length} passos` : "", steps };
+    return { mode, glyph: "macro", label: this.settings.label || "MACRO", keys: steps.length ? L(`${steps.length} passos`, `${steps.length} steps`) : "", steps };
   }
 
   /** Optional button mascot (off by default; "mascot" setting): holds a prop matching the command. */
@@ -556,7 +557,7 @@ class ShortcutAction extends OrcaAction {
   async invoke() {
     const r = this.resolved();
     if (!r.steps.length) {
-      this.app.toast("Orca Deck: atalho sem tecla para este sistema");
+      this.app.toast(L("Orca Deck: atalho sem tecla para este sistema", "Orca Deck: no key binding on this system"));
       return false;
     }
     if (!on(this.settings.mascot, false)) {
@@ -592,16 +593,16 @@ class DialAction extends OrcaAction {
     const preset = DIAL_PRESETS[this.settings.preset || "worktrees"];
     if (preset) {
       return {
-        label: preset.label,
+        label: dialLabel(this.settings.preset || "worktrees", preset),
         glyph: preset.glyph,
         left: commandKeys(preset.left),
         right: commandKeys(preset.right),
         push: commandKeys(preset.push),
-        pushLabel: COMMAND_BY_ID[preset.push]?.label || "",
+        pushLabel: cmdLabel(COMMAND_BY_ID[preset.push]),
       };
     }
     return {
-      label: this.settings.label || "Personalizado",
+      label: this.settings.label || L("Personalizado", "Custom"),
       glyph: "keyboard",
       left: String(this.settings.leftKeys || "").trim() || null,
       right: String(this.settings.rightKeys || "").trim() || null,
@@ -645,12 +646,12 @@ class DialAction extends OrcaAction {
 
 // ---------------------------------------------------------------- 8. Open agent (agent.launch)
 
-const LAUNCH_ERRORS = {
-  orca_not_running: "Orca não está aberto",
-  no_active_worktree: "nenhum workspace ativo",
-  invalid_argument: "agente/superfície não suportado",
-  timeout: "Orca não respondeu",
-};
+const LAUNCH_ERRORS = () => ({
+  orca_not_running: L("Orca não está aberto", "Orca is not open"),
+  no_active_worktree: L("nenhum workspace ativo", "no active workspace"),
+  invalid_argument: L("agente/superfície não suportado", "agent/surface not supported"),
+  timeout: L("Orca não respondeu", "Orca did not respond"),
+});
 
 class AgentAction extends OrcaAction {
   constructor(app, event) {
@@ -683,9 +684,9 @@ class AgentAction extends OrcaAction {
       this.flash = true;
       return true;
     } catch (err) {
-      const why = LAUNCH_ERRORS[err.code] || err.message || "falhou";
+      const why = LAUNCH_ERRORS()[err.code] || err.message || L("falhou", "failed");
       this.app.log("warn", `agent.launch(${c.meta.id}, ${surface || "default"}) failed: ${err.code || ""} ${err.message}`);
-      this.app.toast(`Orca: não abriu ${c.meta.name} (${why})`);
+      this.app.toast(L(`Orca: não abriu ${c.meta.name} (${why})`, `Orca: could not open ${c.meta.name} (${why})`));
       return false;
     } finally {
       this.busy = false;
@@ -778,7 +779,7 @@ class LaunchAction extends OrcaAction {
     const busy = this.left > 0;
     const mascot = this.mascotFrames();
     if (mascot) {
-      const label = busy ? "ABRINDO…" : "ABRIR ORCA";
+      const label = busy ? L("ABRINDO…", "OPENING…") : L("ABRIR ORCA", "OPEN ORCA");
       const accent = busy || this.flash ? art.C.brand : null;
       return this.paintGif(mascot.frames.map((f) => ({ svg: art.mascotKeySvg(f.png, { label, color: art.C.brand, accent, glow: this.flash ? 0.6 : 0 }), delayCs: f.delayCs })), `launch-mascot-${busy ? "busy" : this.flash ? "flash" : "idle"}-${mascot.name}`);
     }
@@ -808,7 +809,7 @@ class LaunchAction extends OrcaAction {
     try {
       launchOrca(String(this.settings.path || "").trim());
     } catch (err) {
-      this.app.toast(err.code === "orca_not_found" ? "Orca não encontrado: informe o caminho no painel da tecla" : `Não abriu o Orca: ${err.message}`);
+      this.app.toast(err.code === "orca_not_found" ? L("Orca não encontrado: informe o caminho no painel da tecla", "Orca not found: set its path in the key's panel") : L(`Não abriu o Orca: ${err.message}`, `Could not open Orca: ${err.message}`));
       return false;
     }
     this.total = this.left = this.delaySec();

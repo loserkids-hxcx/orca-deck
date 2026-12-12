@@ -13,7 +13,8 @@ const { PLUGIN_ROOT } = require("./paths");
 const { ArtEngine } = require(path.join(PLUGIN_ROOT, "libs/core/art-engine"));
 const art = require(path.join(PLUGIN_ROOT, "plugin/orca-art"));
 const { normalizeUsage } = require(path.join(PLUGIN_ROOT, "plugin/orca-state"));
-const { commandsForPlatform, DIAL_PRESETS, commandKeys, displayKeys, COMMAND_BY_ID } = require(path.join(PLUGIN_ROOT, "plugin/keymap"));
+const { commandsForPlatform, DIAL_PRESETS, commandKeys, displayKeys, COMMAND_BY_ID, cmdLabel, dialLabel } = require(path.join(PLUGIN_ROOT, "plugin/keymap"));
+const { withLang, setLang } = require(path.join(PLUGIN_ROOT, "plugin/i18n"));
 const { AGENTS, agentMeta } = require(path.join(PLUGIN_ROOT, "plugin/agents"));
 
 async function png(engine, svg, rel) {
@@ -28,10 +29,11 @@ async function writeCatalog() {
   const plat = { win: "win32", mac: "darwin" };
   const catalog = { generatedBy: "scripts/generate-assets.js", win: [], mac: [], dialPresets: [], agents: AGENTS.map((a) => ({ id: a.id, name: a.name })) };
   for (const [k, p] of Object.entries(plat)) {
-    catalog[k] = commandsForPlatform(p).map((c) => ({ id: c.id, group: c.group, label: c.label, display: displayKeys(c.keys, p) }));
+    catalog[k] = withLang("pt", () => commandsForPlatform(p)).map((c) => ({ id: c.id, group: c.group, label: c.label, groupEn: c.groupEn, labelEn: c.labelEn, display: displayKeys(c.keys, p) }));
   }
   for (const [id, preset] of Object.entries(DIAL_PRESETS)) {
-    const entry = { id, label: preset.label, pushLabel: COMMAND_BY_ID[preset.push]?.label || "" };
+    const push = COMMAND_BY_ID[preset.push];
+    const entry = { id, label: preset.label, labelEn: withLang("en", () => dialLabel(id, preset)), pushLabel: push?.label || "", pushLabelEn: withLang("en", () => cmdLabel(push)) };
     for (const [k, p] of Object.entries(plat)) {
       entry[k] = {
         left: displayKeys(commandKeys(preset.left, p), p),
@@ -53,7 +55,8 @@ async function main() {
     rateLimits: { claude: { provider: "claude", status: "ok", session: { usedPercent: 42, resetsAt: now + 2.5 * 3600e3 }, weekly: { usedPercent: 18 } } },
   });
   try {
-    console.log("Generating assets:");
+    console.log("Generating assets (English, the repository default; the plugin repaints keys in the user's language):");
+    setLang("en");
     await png(engine, art.pluginIconSvg(), "assets/icons/plugin.png");
     await png(engine, art.pluginIconSvg(), "assets/icons/category.png");
 
@@ -85,7 +88,7 @@ async function main() {
     await png(engine, sc, "assets/states/shortcut.png");
 
     await png(engine, art.shortcutSvg({ glyph: "list", label: "WORKTREES", keys: "DIAL" }), "assets/icons/dial.png");
-    await png(engine, art.dialSvg({ label: "Worktrees", glyph: "list", push: "Buscar tudo" }), "assets/states/dial.png");
+    await png(engine, art.dialSvg({ label: "Worktrees", glyph: "list", push: "Search everything" }), "assets/states/dial.png");
 
     await png(engine, art.agentSvg({ meta: agentMeta("opencode"), surface: "terminal" }), "assets/icons/agent.png");
     await png(engine, art.launchSvg(0), "assets/icons/launch.png");

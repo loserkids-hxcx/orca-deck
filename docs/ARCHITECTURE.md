@@ -32,6 +32,14 @@ Internals for contributors and coding agents. Installation steps: [AGENTS.md](..
 - **Profiles:** Ulanzi Studio exports a profile as `<name>.ulanziDeckProfile`: the ASCII line `#Version: 2\n` followed by a zip whose root is the `<profile-id>.ulanziProfile/` folder (`manifest.json`, `icon`, `Profiles/<page-id>/{manifest.json, Images/, Files/}`). Its import dialog accepts `*.ulanziDeckProfile`, `*.zip` and `*.ulanziDeckProfilePack`. `scripts/build-profiles.js` writes exactly that format. Studio's export drops `App` and keeps the device serial; ours keeps `App` (the Orca link) and leaves the device empty.
 - **Plugin:** Studio 3.4.16 has no UI to install a plugin from a file: its plugin list only shows the Store. (The binary contains `PluginInstall::installLocal` and a `*.ulanziPlugin` filter, but nothing in the UI reaches them.) A local plugin is a folder in `Plugins/`, so `scripts/package.js` ships `com.ulanzi.orcadeck.ulanziPlugin.zip` with the plugin folder at the zip root, ready for `Expand-Archive`/`unzip` straight into `Plugins/`.
 
+## Language (pt / en)
+
+- One language for the whole plugin, in `prefs.json` (`lang`: `"auto"` | `"pt"` | `"en"`, default `"auto"`). Ulanzi Studio passes its UI language as the plugin's 3rd argument (`pt-PT` for Portuguese); `"auto"` maps `pt*` to Portuguese and anything else to English (`plugin/i18n.js`).
+- Plugin texts are written inline as `L("Português", "English")`. Shortcut and dial names: Portuguese in `COMMANDS`/`DIAL_PRESETS`, English in `EN`/`DIAL_EN` (`plugin/keymap.js`); the smoke test fails if a command has no English text.
+- Panels: Portuguese in the HTML, English in `data-en` / `data-en-placeholder` / `data-en-title`; `common.js` swaps them and adds the global **Orca Deck language** selector to every panel. Dynamic texts use `OrcaPI.L(pt, en)`; lists built from `catalog.js` (which carries `labelEn`/`groupEn`) use `OrcaPI.onLang`.
+- Changing the language re-renders every key at once. Static library icons (`assets/`) are drawn in English.
+- README media: `scripts/make-readme-media.js` writes `<name>.gif` (English, README.md) and `<name>-pt.gif` (README.pt-BR.md).
+
 ## D200X hardware
 
 - Keys are `196×196`. Coordinates: `0_0..0_3`, `1_0..1_3`, `2_0..2_2`, `3_0..3_2`, `4_0`, `4_1`.

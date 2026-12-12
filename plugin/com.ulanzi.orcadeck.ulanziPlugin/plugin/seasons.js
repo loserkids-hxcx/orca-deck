@@ -47,13 +47,13 @@ const near = (d, anchor, before, after) => {
 };
 
 const SEASONS = [
-  { id: "newyear", name: "Réveillon", region: "all", when: (d) => inMonthDay(d, 1227, 102), deco: { hat: "partyHat", fx: "fireworks" } },
-  { id: "christmas", name: "Natal", region: "all", when: (d) => inMonthDay(d, 1201, 1226), deco: { hat: "santaHat", fx: "snow" } },
+  { id: "newyear", name: "Réveillon", nameEn: "New Year", region: "all", when: (d) => inMonthDay(d, 1227, 102), deco: { hat: "partyHat", fx: "fireworks" } },
+  { id: "christmas", name: "Natal", nameEn: "Christmas", region: "all", when: (d) => inMonthDay(d, 1201, 1226), deco: { hat: "santaHat", fx: "snow" } },
   { id: "valentine", name: "Valentine's Day", region: "us", when: (d) => inMonthDay(d, 212, 214), deco: { hat: "heartBand", fx: "hearts" } },
   { id: "stpatrick", name: "St. Patrick's Day", region: "all", when: (d) => inMonthDay(d, 315, 317), deco: { hat: "leprechaunHat", fx: "shamrocks" } },
-  { id: "easter", name: "Páscoa", region: "all", when: (d) => near(d, easterSunday(d.getFullYear()), 7, 1), deco: { hat: "bunnyEars", hold: "egg", fx: "pastel" } },
-  { id: "namorados", name: "Dia dos Namorados", region: "br", when: (d) => inMonthDay(d, 610, 612), deco: { hat: "heartBand", fx: "hearts" } },
-  { id: "junina", name: "Festa Junina", region: "br", when: (d) => inMonthDay(d, 601, 630), deco: { hat: "strawHat", fx: "bunting" } },
+  { id: "easter", name: "Páscoa", nameEn: "Easter", region: "all", when: (d) => near(d, easterSunday(d.getFullYear()), 7, 1), deco: { hat: "bunnyEars", hold: "egg", fx: "pastel" } },
+  { id: "namorados", name: "Dia dos Namorados", nameEn: "Brazilian Valentine's Day", region: "br", when: (d) => inMonthDay(d, 610, 612), deco: { hat: "heartBand", fx: "hearts" } },
+  { id: "junina", name: "Festa Junina", nameEn: "Festa Junina (June festival)", region: "br", when: (d) => inMonthDay(d, 601, 630), deco: { hat: "strawHat", fx: "bunting" } },
   { id: "halloween", name: "Halloween", region: "all", when: (d) => inMonthDay(d, 1025, 1031), deco: { hat: "witchHat", hold: "pumpkin", fx: "bats" } },
   { id: "thanksgiving", name: "Thanksgiving", region: "us", when: (d) => near(d, nthWeekday(d.getFullYear(), 11, 4, 4), 3, 1), deco: { hat: "pilgrimHat", fx: "leaves" } },
 ];

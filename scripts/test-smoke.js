@@ -580,6 +580,48 @@ async function main() {
     assert.equal(sent.length, 4);
   });
 
+  await test("language: auto follows Studio (pt-PT -> pt, other -> en), keys, shortcuts and panel catalog in both languages", () => {
+    const i18n = P("plugin/i18n");
+    const art = P("plugin/orca-art");
+    const km = P("plugin/keymap");
+    const texts = (svg) => [...svg.matchAll(/>([^<]+)<\/text>/g)].map((m) => m[1]).join("|");
+    assert.equal(i18n.resolveLang("auto", "pt-PT"), "pt");
+    assert.equal(i18n.resolveLang("auto", "pt_BR"), "pt");
+    assert.equal(i18n.resolveLang("auto", "en"), "en");
+    assert.equal(i18n.resolveLang("auto", "zh-CN"), "en");
+    assert.equal(i18n.resolveLang("en", "pt-PT"), "en");
+    assert.equal(i18n.resolveLang("pt", "en"), "pt");
+    const view = { online: true, count: 1, first: { isActiveWorkspace: true } };
+    i18n.withLang("en", () => {
+      assert.match(texts(art.statusSvg({ online: true, phase: "thinking" })), /THINKING/);
+      assert.match(texts(art.needsSvg(view)), /APPROVE/);
+      assert.match(texts(art.denySvg(view)), /DENY/);
+      assert.match(texts(art.fleetSvg({ online: true, counts: {} })), /FLEET/);
+      assert.equal(km.cmdShort(km.COMMAND_BY_ID.splitRight), "SPLIT →");
+      assert.equal(km.dialLabel("tabs"), "Tabs");
+    });
+    i18n.withLang("pt", () => {
+      assert.match(texts(art.statusSvg({ online: true, phase: "thinking" })), /PENSANDO/);
+      assert.match(texts(art.needsSvg(view)), /APROVAR/);
+      assert.equal(km.cmdShort(km.COMMAND_BY_ID.splitRight), "DIVIDIR →");
+    });
+    // every command and dial preset has an English text
+    for (const c of km.COMMANDS) assert.ok(km.EN[c.id], `no English text for ${c.id}`);
+    for (const id of Object.keys(km.DIAL_PRESETS)) assert.ok(km.DIAL_EN[id], `no English text for dial ${id}`);
+    // the generated panel catalog carries both languages
+    const cat = fs.readFileSync(path.join(PLUGIN_ROOT, "property-inspector/catalog.js"), "utf8");
+    assert.match(cat, /"labelEn": "Split right"/);
+    assert.match(cat, /"label": "Dividir à direita"/);
+    // prefs: lang defaults to auto, only auto/pt/en accepted
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "orca-deck-lang-"));
+    const p = new Prefs(tmp);
+    assert.equal(p.get("lang"), "auto");
+    assert.equal(p.set({ lang: "fr" }), false);
+    assert.equal(p.set({ lang: "en" }), true);
+    assert.equal(new Prefs(tmp).get("lang"), "en");
+    fs.rmSync(tmp, { recursive: true, force: true });
+  });
+
   if (process.argv.includes("--live")) {
     await test("LIVE: read-only calls to your running Orca", async () => {
       const client = new OrcaClient();

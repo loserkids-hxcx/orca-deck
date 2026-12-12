@@ -69,15 +69,16 @@ Flags: `-Dev`/`--dev` (link instead of copy; only for people editing the code), 
 2. **The Orca token lives only in memory.** `plugin/orca-client.js` re-reads the file when its `mtime` changes. Never log `authToken` or put it in an error message.
 3. **Drop sensitive RPC content.** `plugin/orca-state.js` keeps only phase, agent type, short tool name, workspace name and usage numbers. Prompts, messages, paths and e-mails never pass.
 4. **RPC methods in use:** `worktree.ps`, `accounts.list` (`refreshUsage:false`), `worktree.activate` and `agent.launch`. Any new method with side effects needs a justification.
-5. **Third-party art stays out of the plugin.** Mascot GIFs (Mascot Studio, claude-desktop-pet) and the orca.dev aquarium are never shipped in `plugin/`, presets or releases; users import or generate them. The only exception is the README previews in `docs/media/` (`deck-mascots.gif`, `preview.gif`, `mascots-*.gif`), published by the maintainer's choice with credits in `docs/CREDITS.md`. `.gitignore` blocks `*.gif` except `docs/media/*.gif`.
+5. **Third-party art stays out of the plugin.** Mascot GIFs (Mascot Studio, claude-desktop-pet) and the orca.dev aquarium are never shipped in `plugin/`, presets or releases; users import or generate them. The only exception is the README previews in `docs/media/` (`deck-mascots.gif`, `preview.gif`, `mascots-*.gif` and their `-pt` versions), published by the maintainer's choice with credits in `docs/CREDITS.md`. `.gitignore` blocks `*.gif` except `docs/media/*.gif`.
 6. **Published presets are `--generic`.** Personal presets (`--install`) stay in `dist/`, which git ignores.
 7. **New user-facing options are opt-in** (off by default) unless they replace existing behavior on purpose.
+8. **Every user-facing text exists in Portuguese and English.** Keys: `L("Português", "English")` from `plugin/i18n.js`; shortcuts: `EN` in `plugin/keymap.js`; panels: `data-en` attributes or `OrcaPI.L`. README media come in both languages (`<name>.gif` and `<name>-pt.gif`). See "Language" in docs/ARCHITECTURE.md.
 
 ### 2.2 Commands
 
 ```bash
 node scripts/generate-assets.js     # after changing plugin/orca-art.js or plugin/keymap.js
-node scripts/make-readme-media.js [--local]  # README media; --local adds the mascot/aquarium previews
+node scripts/make-readme-media.js [--local] [--lang en|pt]  # README media (both languages); --local adds the mascot/aquarium previews
 node scripts/validate.js            # manifest, assets, secret scan
 node scripts/test-smoke.js [--live] # offline tests; --live = read-only calls to the running Orca
 node scripts/build-profiles.js [--install | --generic]
@@ -100,6 +101,7 @@ plugin/com.ulanzi.orcadeck.ulanziPlugin/
   plugin/orca-art.js                      SVG design system (keys 196x196, dials 126x140)
   plugin/wide-screen.js, parade.js        wide-screen background swapping
   plugin/mascots.js, mascot-deco.js, seasons.js, prefs.js
+  plugin/i18n.js                          plugin language (auto from Studio, pt, en) and L(pt, en)
   plugin/launcher.js                      find/launch Orca
   plugin/input/                           native keyboard: Windows (user32) and macOS (System Events)
   property-inspector/                     settings panels (Portuguese UI)

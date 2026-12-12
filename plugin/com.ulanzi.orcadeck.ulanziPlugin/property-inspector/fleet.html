@@ -2,36 +2,38 @@
 <html lang="pt">
 <head>
   <meta charset="utf-8" />
-  <title>Frota de Agentes</title>
+  <title data-en="Agent Fleet">Frota de Agentes</title>
   <link rel="stylesheet" href="pi.css" />
 </head>
 <body>
   <div class="pi-wrap">
     <div class="card">
-      <div class="card-title">Conexão</div>
+      <div class="card-title" data-en="Connection">Conexão</div>
       <div class="status-box" id="conn-status">Conectando…</div>
       <div class="status-box" id="orca-status">Verificando Orca…</div>
     </div>
     <form id="pi-form" class="card" onsubmit="return false">
-      <div class="card-title">Frota de agentes</div>
+      <div class="card-title" data-en="Agent fleet">Frota de agentes</div>
       <div class="row">
-        <label class="check-row"><input type="checkbox" id="deny" name="deny" checked /> Virar botão "Negar" quando um agente precisar de você</label>
+        <label class="check-row"><input type="checkbox" id="deny" name="deny" checked /> <span data-en="Turn into a &quot;Deny&quot; key when an agent needs you">Virar botão "Negar" quando um agente precisar de você</span></label>
       </div>
       <div class="row">
-        <label class="check-row"><input type="checkbox" id="mascot" name="mascot" checked /> Mascote com placa de PARE no modo Negar</label>
+        <label class="check-row"><input type="checkbox" id="mascot" name="mascot" checked /> <span data-en="Mascot with a STOP sign in Deny mode">Mascote com placa de PARE no modo Negar</span></label>
       </div>
       <div class="status-box" id="live">—</div>
-      <div class="hint">Modo Negar: enquanto um agente aguarda aprovação, a tecla pulsa em vermelho e o toque nega (Esc). Se o agente estiver em outro workspace, o toque primeiro leva até ele. Funciona em par com a tecla Needs You (verde = aprovar).</div>
-      <div class="hint">Mostra quantos agentes precisam de você, estão executando, pensando ou concluídos em todos os workspaces do Orca. Toque: vai até quem precisa de você (ou o agente mais ativo).</div>
+      <div class="hint" data-en="Deny mode: while an agent waits for approval, the key pulses red and a tap denies (Esc). If the agent is in another workspace, the tap takes you there first. It pairs with the Needs You key (green = approve).">Modo Negar: enquanto um agente aguarda aprovação, a tecla pulsa em vermelho e o toque nega (Esc). Se o agente estiver em outro workspace, o toque primeiro leva até ele. Funciona em par com a tecla Needs You (verde = aprovar).</div>
+      <div class="hint" data-en="Shows how many agents need you, are executing, thinking or done across all Orca workspaces. Tap: goes to whoever needs you (or the most active agent).">Mostra quantos agentes precisam de você, estão executando, pensando ou concluídos em todos os workspaces do Orca. Toque: vai até quem precisa de você (ou o agente mais ativo).</div>
     </form>
   </div>
   <script src="common.js"></script>
   <script>
+    const L = OrcaPI.L;
     OrcaPI.init({
       onStatus(st) {
         const c = (st.action && st.action.counts) || {};
-        document.getElementById("live").textContent =
-          `Precisa: ${c.needs || 0} · Executando: ${c.executing || 0} · Pensando: ${c.thinking || 0} · Concluído: ${c.done || 0}`;
+        document.getElementById("live").textContent = L(
+          `Precisa: ${c.needs || 0} · Executando: ${c.executing || 0} · Pensando: ${c.thinking || 0} · Concluído: ${c.done || 0}`,
+          `Needs: ${c.needs || 0} · Executing: ${c.executing || 0} · Thinking: ${c.thinking || 0} · Done: ${c.done || 0}`);
       },
     });
   </script>

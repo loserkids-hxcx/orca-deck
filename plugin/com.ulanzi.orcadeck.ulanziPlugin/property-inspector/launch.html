@@ -2,55 +2,58 @@
 <html lang="pt">
 <head>
   <meta charset="utf-8" />
-  <title>Abrir Orca</title>
+  <title data-en="Open Orca">Abrir Orca</title>
   <link rel="stylesheet" href="pi.css" />
 </head>
 <body>
   <div class="pi-wrap">
     <div class="card">
-      <div class="card-title">Conexão</div>
+      <div class="card-title" data-en="Connection">Conexão</div>
       <div class="status-box" id="conn-status">Conectando…</div>
     </div>
     <form id="pi-form" class="card" onsubmit="return false">
-      <div class="card-title">Abrir Orca</div>
+      <div class="card-title" data-en="Open Orca">Abrir Orca</div>
       <div class="row">
-        <label for="style">Visual</label>
+        <label for="style" data-en="Look">Visual</label>
         <select id="style" name="style">
-          <option value="logo">Logo do Orca no mar</option>
-          <option value="mascot">Mascote do Claude + "ABRIR ORCA"</option>
+          <option value="logo" data-en="Orca logo on the sea">Logo do Orca no mar</option>
+          <option value="mascot" data-en="Claude mascot + &quot;OPEN ORCA&quot;">Mascote do Claude + "ABRIR ORCA"</option>
         </select>
       </div>
       <div class="row">
-        <label for="delay">Trocar de perfil após (segundos)</label>
+        <label for="delay" data-en="Switch profile after (seconds)">Trocar de perfil após (segundos)</label>
         <input id="delay" name="delay" type="number" min="0" max="60" step="1" value="4" />
       </div>
       <div class="row">
-        <label for="path">Caminho do Orca (opcional)</label>
-        <input id="path" name="path" type="text" placeholder="automático" />
+        <label for="path" data-en="Orca path (optional)">Caminho do Orca (opcional)</label>
+        <input id="path" name="path" type="text" placeholder="automático" data-en-placeholder="automatic" />
       </div>
       <div class="row">
-        <label class="check-row"><input type="checkbox" id="animate" name="animate" checked /> Logo animado (mar em movimento)</label>
+        <label class="check-row"><input type="checkbox" id="animate" name="animate" checked /> <span data-en="Animated logo (moving sea)">Logo animado (mar em movimento)</span></label>
       </div>
       <div class="status-box" id="live">—</div>
-      <div class="hint">
+      <div class="hint" data-en="Put this key on any profile (for example the default one). &lt;b&gt;Tap:&lt;/b&gt; opens Orca; after the chosen time Orca comes to the front
+        and Ulanzi Studio switches to the &lt;b&gt;Orca profile&lt;/b&gt;. If Orca is already open, the tap only brings it to the front. &lt;b&gt;Hold:&lt;/b&gt; brings Orca to the front.">
         Coloque esta tecla em qualquer perfil (por exemplo o padrão). <b>Toque:</b> abre o Orca; depois do tempo escolhido o Orca vem para frente
         e o Ulanzi Studio troca para o <b>perfil do Orca</b>. Se o Orca já estiver aberto, o toque só traz ele para frente. <b>Segure:</b> traz o Orca para frente.
       </div>
-      <div class="hint">
+      <div class="hint" data-en="Studio itself does the profile switch: the Orca profile must be &lt;b&gt;linked to the application&lt;/b&gt; (Orca.exe / Orca.app).
+        The Orca Deck presets come linked already; on a profile of your own, link the app in the profile settings.">
         A troca de perfil é feita pelo próprio Studio: o perfil do Orca precisa estar <b>vinculado ao aplicativo</b> (Orca.exe / Orca.app).
         As predefinições do Orca Deck já vêm vinculadas; num perfil seu, vincule o app nas configurações do perfil.
       </div>
-      <div class="hint">Mascote: alterna as animações de espera e usa as fantasias das datas comemorativas, se estiverem ligadas (requer o pacote de mascotes, veja a tecla Status).</div>
-      <div class="hint">Caminho automático: Windows <code>%LOCALAPPDATA%\Programs\orca\Orca.exe</code> · macOS <code>/Applications/Orca.app</code>.</div>
-      <div class="btn-row"><button type="button" id="test">Testar</button></div>
+      <div class="hint" data-en="Mascot: cycles the standby animations and wears the holiday costumes when they are on (needs the mascot pack, see the Status key).">Mascote: alterna as animações de espera e usa as fantasias das datas comemorativas, se estiverem ligadas (requer o pacote de mascotes, veja a tecla Status).</div>
+      <div class="hint" data-en="Automatic path: Windows &lt;code&gt;%LOCALAPPDATA%\Programs\orca\Orca.exe&lt;/code&gt; · macOS &lt;code&gt;/Applications/Orca.app&lt;/code&gt;.">Caminho automático: Windows <code>%LOCALAPPDATA%\Programs\orca\Orca.exe</code> · macOS <code>/Applications/Orca.app</code>.</div>
+      <div class="btn-row"><button type="button" id="test" data-en="Test">Testar</button></div>
     </form>
   </div>
   <script src="common.js"></script>
   <script>
+    const L = OrcaPI.L;
     OrcaPI.init({
       onStatus(st) {
         const a = st.action || {};
-        document.getElementById("live").textContent = a.running === undefined ? "—" : a.running ? "Orca aberto" : "Orca fechado";
+        document.getElementById("live").textContent = a.running === undefined ? "—" : a.running ? L("Orca aberto", "Orca open") : L("Orca fechado", "Orca closed");
       },
     });
     document.getElementById("test").onclick = () => OrcaPI.call("test");

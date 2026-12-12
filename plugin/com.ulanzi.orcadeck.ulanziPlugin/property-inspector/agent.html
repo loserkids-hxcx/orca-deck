@@ -2,54 +2,55 @@
 <html lang="pt">
 <head>
   <meta charset="utf-8" />
-  <title>Abrir Agente</title>
+  <title data-en="Open Agent">Abrir Agente</title>
   <link rel="stylesheet" href="pi.css" />
 </head>
 <body>
   <div class="pi-wrap">
     <div class="card">
-      <div class="card-title">Conexão</div>
+      <div class="card-title" data-en="Connection">Conexão</div>
       <div class="status-box" id="conn-status">Conectando…</div>
       <div class="status-box" id="orca-status">Verificando Orca…</div>
     </div>
     <form id="pi-form" class="card" onsubmit="return false">
-      <div class="card-title">Abrir agente</div>
+      <div class="card-title" data-en="Open agent">Abrir agente</div>
       <div class="row">
-        <label for="agent">Agente</label>
+        <label for="agent" data-en="Agent">Agente</label>
         <select id="agent" name="agent"></select>
       </div>
       <div class="row">
-        <label for="surface">Abrir como</label>
+        <label for="surface" data-en="Open as">Abrir como</label>
         <select id="surface" name="surface">
-          <option value="">Padrão do Orca para este agente</option>
-          <option value="chat">Chat (UI nativa do Orca)</option>
-          <option value="terminal">Terminal (CLI do agente)</option>
+          <option value="" data-en="Orca's default for this agent">Padrão do Orca para este agente</option>
+          <option value="chat" data-en="Chat (Orca's native UI)">Chat (UI nativa do Orca)</option>
+          <option value="terminal" data-en="Terminal (the agent's CLI)">Terminal (CLI do agente)</option>
         </select>
       </div>
       <div class="row">
-        <label for="label">Rótulo (opcional)</label>
-        <input id="label" name="label" type="text" maxlength="14" placeholder="nome do agente" />
+        <label for="label" data-en="Label (optional)">Rótulo (opcional)</label>
+        <input id="label" name="label" type="text" maxlength="14" placeholder="nome do agente" data-en-placeholder="agent name" />
       </div>
       <div class="row">
-        <label for="prompt">Prompt inicial (opcional)</label>
-        <textarea id="prompt" name="prompt" rows="3" placeholder="ex.: revise as alterações não commitadas"></textarea>
+        <label for="prompt" data-en="Initial prompt (optional)">Prompt inicial (opcional)</label>
+        <textarea id="prompt" name="prompt" rows="3" placeholder="ex.: revise as alterações não commitadas" data-en-placeholder="e.g. review the uncommitted changes"></textarea>
       </div>
       <div class="row">
         <label for="delivery">Prompt</label>
         <select id="delivery" name="delivery">
-          <option value="submit">Enviar na hora</option>
-          <option value="draft">Deixar como rascunho</option>
+          <option value="submit" data-en="Send right away">Enviar na hora</option>
+          <option value="draft" data-en="Leave as a draft">Deixar como rascunho</option>
         </select>
       </div>
       <div class="status-box" id="live">—</div>
-      <div class="hint">Abre o agente no <b>workspace ativo</b> do Orca (o mesmo que o menu "Novo agente"). Toque: abre como configurado. Segure: abre na outra superfície (chat ↔ terminal).</div>
-      <div class="hint">O agente precisa estar instalado (ex.: <code>opencode</code> no PATH). Nem todo agente tem modo chat; nesse caso o Orca recusa e a tecla avisa.</div>
-      <div class="btn-row"><button type="button" id="test">Testar</button></div>
+      <div class="hint" data-en="Opens the agent in Orca's &lt;b&gt;active workspace&lt;/b&gt; (same as the &quot;New agent&quot; menu). Tap: opens as configured. Hold: opens on the other surface (chat ↔ terminal).">Abre o agente no <b>workspace ativo</b> do Orca (o mesmo que o menu "Novo agente"). Toque: abre como configurado. Segure: abre na outra superfície (chat ↔ terminal).</div>
+      <div class="hint" data-en="The agent must be installed (e.g. &lt;code&gt;opencode&lt;/code&gt; on the PATH). Not every agent has a chat mode; then Orca refuses and the key tells you.">O agente precisa estar instalado (ex.: <code>opencode</code> no PATH). Nem todo agente tem modo chat; nesse caso o Orca recusa e a tecla avisa.</div>
+      <div class="btn-row"><button type="button" id="test" data-en="Test">Testar</button></div>
     </form>
   </div>
   <script src="catalog.js"></script>
   <script src="common.js"></script>
   <script>
+    const L = OrcaPI.L;
     const sel = document.getElementById("agent");
     for (const a of (window.ORCA_CATALOG || {}).agents || []) {
       const o = document.createElement("option");
@@ -58,11 +59,11 @@
       sel.appendChild(o);
     }
     if (!sel.value) sel.value = "claude";
-    const SURF = { chat: "chat", terminal: "terminal", default: "padrão" };
+    const SURF = () => ({ chat: "chat", terminal: "terminal", default: L("padrão", "default") });
     OrcaPI.init({
       onStatus(st) {
         const a = st.action || {};
-        document.getElementById("live").textContent = a.agent ? `${a.agent} · ${SURF[a.surface] || a.surface}${a.busy ? " · abrindo…" : ""}` : "—";
+        document.getElementById("live").textContent = a.agent ? `${a.agent} · ${SURF()[a.surface] || a.surface}${a.busy ? L(" · abrindo…", " · opening…") : ""}` : "—";
       },
     });
     document.getElementById("test").onclick = () => OrcaPI.call("test");

@@ -4,11 +4,11 @@
 
 Plugin do **Ulanzi Studio** e predefinições prontas que transformam o **Ulanzi D200X** num painel de controle do **[Orca](https://github.com/stablyai/orca)**, no **Windows e no macOS**.
 
-![Orca Deck num D200X: status dos agentes ao vivo, teclas de aprovar e negar, cotas de uso, atalhos, dials e tela larga sazonal](docs/media/deck.gif)
+![Orca Deck num D200X: status dos agentes ao vivo, teclas de aprovar e negar, cotas de uso, atalhos, dials e tela larga sazonal](docs/media/deck-pt.gif)
 
 <sub>Dados de demonstração. A animação passa pelos três momentos de um pedido: o agente pensa, depois executa uma ferramenta e então aguarda você. Nesse ponto o **Needs You** fica verde (aprovar) e a **Frota** fica vermelha (negar).</sub>
 
-![As mesmas 13 teclas com os mascotes animados opcionais, e o desfile de mascotes andando pela tela larga](docs/media/deck-mascots.gif)
+![As mesmas 13 teclas com os mascotes animados opcionais, e o desfile de mascotes andando pela tela larga](docs/media/deck-mascots-pt.gif)
 
 <sub>Com o pacote de mascotes opcional: as teclas ganham vida com mascotes animados, e a tela larga ganha o desfile de mascotes.</sub>
 
@@ -27,11 +27,12 @@ Plugin do **Ulanzi Studio** e predefinições prontas que transformam o **Ulanzi
 - **70+ atalhos do Orca** com os mapas oficiais de Windows *e* macOS. Também aceita teclas próprias, prompts digitados e macros.
 - **Dials:** worktrees, abas, abas de terminal, painéis, alterações, histórico, itens do bot e zoom.
 - **Perfil vinculado ao app:** o deck troca sozinho para o perfil "Orca" quando o Orca está em foco.
+- **Português ou inglês:** teclas, atalhos e painéis seguem o idioma do Ulanzi Studio (Studio em português = teclas em português, qualquer outro idioma = inglês). Para escolher outro, use **Idioma do Orca Deck** no painel de qualquer tecla; a escolha vale para todas as teclas de uma vez.
 - **Extras opcionais (desligados por padrão):** mascotes animados em pixel art, fantasias das datas comemorativas e fundos para a tela larga. Veja [Mascotes e tela larga](#mascotes-e-tela-larga).
 
-![Teclas animadas: pensando, executando, aprovar, negar e Abrir Orca](docs/media/keys.gif)
+![Teclas animadas: pensando, executando, aprovar, negar e Abrir Orca](docs/media/keys-pt.gif)
 
-![As 13 teclas de um D200X, com o aquário do Orca animado na tela larga|700](docs/media/preview.gif)
+![As 13 teclas de um D200X, com o aquário do Orca animado na tela larga|700](docs/media/preview-pt.gif)
 
 ## Requisitos
 
@@ -124,9 +125,9 @@ A tela larga do D200X (tecla `3_2`) é do sistema: o Studio desenha o seu relóg
 
 **Fundo sazonal** (opcional, desligado por padrão): no painel da tecla Status, ajuste *"Fundo da tela larga nas datas"* para *"Meu fundo + efeito da data"*. Em cada data, o seu próprio fundo ganha o efeito dela. O original volta quando a data acaba.
 
-| ![Neve de Natal](docs/media/wide-christmas.gif)                               | ![Fogos de Réveillon](docs/media/wide-newyear.gif)          | ![Morcegos de Halloween](docs/media/wide-halloween.gif)       |
+| ![Neve de Natal](docs/media/wide-christmas-pt.gif)                               | ![Fogos de Réveillon](docs/media/wide-newyear-pt.gif)          | ![Morcegos de Halloween](docs/media/wide-halloween-pt.gif)       |
 | ----------------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------- |
-| ![Corações de Dia dos Namorados / Valentine's](docs/media/wide-valentine.gif) | ![Bandeirinhas de Festa Junina](docs/media/wide-junina.gif) | ![Trevos de St. Patrick's Day](docs/media/wide-stpatrick.gif) |
+| ![Corações de Dia dos Namorados / Valentine's](docs/media/wide-valentine-pt.gif) | ![Bandeirinhas de Festa Junina](docs/media/wide-junina-pt.gif) | ![Trevos de St. Patrick's Day](docs/media/wide-stpatrick-pt.gif) |
 
 <sub>Mostrado sobre um fundo neutro de demonstração, com um relógio de demonstração. No seu deck, o efeito vai por cima do seu fundo e do relógio do Studio.</sub>
 
@@ -154,7 +155,7 @@ Nenhum script dos clones é executado. Os `.gif` são copiados, e os SVGs em pix
 
 Depois de importados, o mascote acompanha o agente nas teclas **Status** e **Needs You**: pensando, rodando comandos, lendo, escrevendo, buscando, aguardando você, concluído ou dormindo. Cada estado alterna entre várias animações, então o deck nunca fica igual.
 
-![Mascotes do dia a dia: pensando, no terminal, escrevendo, na web, concluído e dormindo](docs/media/mascots-everyday.gif)
+![Mascotes do dia a dia: pensando, no terminal, escrevendo, na web, concluído e dormindo](docs/media/mascots-everyday-pt.gif)
 
 | Atividade no Orca | Mascote | Alterna com |
 |---|---|---|
@@ -184,7 +185,7 @@ Outras opções de mascote:
 
   A região segue o seu fuso horário e o idioma do sistema, ou você escolhe Brasil, EUA ou ambos.
 
-  ![Fantasias das datas: Natal, Réveillon, Páscoa, Festa Junina, Halloween e Dia dos Namorados](docs/media/mascots-seasonal.gif)
+  ![Fantasias das datas: Natal, Réveillon, Páscoa, Festa Junina, Halloween e Dia dos Namorados](docs/media/mascots-seasonal-pt.gif)
 - **Mascotes nos atalhos** (desligado por padrão, por tecla): o mascote segura um objeto ligado ao comando. Exemplos: placa de pare e apito em *Interromper*, lupa em *Buscar*, disquete em *Salvar*, chave inglesa em *Configurações*. A tecla **Abrir Orca** e o modo **Negar** da **Frota** também podem usar o mascote.
 
 Montar o deck é metade da diversão: escolha quais teclas ganham mascote, dê um juiz com apito para o *Interromper*, uma lupa para o *Buscar*, e deixe as datas comemorativas fantasiarem todo mundo.

@@ -2,64 +2,64 @@
 <html lang="pt">
 <head>
   <meta charset="utf-8" />
-  <title>Atalho do Orca</title>
+  <title data-en="Orca Shortcut">Atalho do Orca</title>
   <link rel="stylesheet" href="pi.css" />
 </head>
 <body>
   <div class="pi-wrap">
     <div class="card">
-      <div class="card-title">Conexão</div>
+      <div class="card-title" data-en="Connection">Conexão</div>
       <div class="status-box" id="conn-status">Conectando…</div>
     </div>
     <form id="pi-form" class="card" onsubmit="return false">
-      <div class="card-title">Atalho do Orca</div>
+      <div class="card-title" data-en="Orca shortcut">Atalho do Orca</div>
       <div class="row">
-        <label for="mode">Tipo</label>
+        <label for="mode" data-en="Type">Tipo</label>
         <select id="mode" name="mode">
-          <option value="command">Comando do Orca (catálogo)</option>
-          <option value="keys">Teclas personalizadas</option>
-          <option value="text">Texto / prompt</option>
-          <option value="macro">Macro (vários passos)</option>
+          <option value="command" data-en="Orca command (catalog)">Comando do Orca (catálogo)</option>
+          <option value="keys" data-en="Custom keys">Teclas personalizadas</option>
+          <option value="text" data-en="Text / prompt">Texto / prompt</option>
+          <option value="macro" data-en="Macro (several steps)">Macro (vários passos)</option>
         </select>
       </div>
 
       <div class="mode-section" data-mode="command">
         <div class="row">
-          <label for="command">Comando</label>
+          <label for="command" data-en="Command">Comando</label>
           <select id="command" name="command"></select>
         </div>
-        <div class="hint">Tecla neste sistema: <span class="kbd" id="cmd-keys">—</span></div>
+        <div class="hint"><span data-en="Key on this system:">Tecla neste sistema:</span> <span class="kbd" id="cmd-keys">—</span></div>
       </div>
 
       <div class="mode-section" data-mode="keys">
         <div class="row">
-          <label for="keys">Combinação</label>
-          <input type="text" id="keys" name="keys" placeholder="Clique e pressione" />
+          <label for="keys" data-en="Combination">Combinação</label>
+          <input type="text" id="keys" name="keys" placeholder="Clique e pressione" data-en-placeholder="Click and press" />
         </div>
-        <div class="hint">Também aceita texto: <span class="kbd">Ctrl+Shift+P</span>, <span class="kbd">Cmd+K</span> ou acordes <span class="kbd">Ctrl+K Ctrl+S</span>.</div>
+        <div class="hint" data-en="Text works too: &lt;span class=&quot;kbd&quot;&gt;Ctrl+Shift+P&lt;/span&gt;, &lt;span class=&quot;kbd&quot;&gt;Cmd+K&lt;/span&gt; or chords &lt;span class=&quot;kbd&quot;&gt;Ctrl+K Ctrl+S&lt;/span&gt;.">Também aceita texto: <span class="kbd">Ctrl+Shift+P</span>, <span class="kbd">Cmd+K</span> ou acordes <span class="kbd">Ctrl+K Ctrl+S</span>.</div>
       </div>
 
       <div class="mode-section" data-mode="text">
         <div class="row">
-          <label for="text">Texto</label>
-          <input type="text" id="text" name="text" placeholder="Ex.: revise o diff e rode os testes" />
+          <label for="text" data-en="Text">Texto</label>
+          <input type="text" id="text" name="text" placeholder="Ex.: revise o diff e rode os testes" data-en-placeholder="E.g. review the diff and run the tests" />
         </div>
-        <label class="check-row"><input type="checkbox" id="submit" name="submit" checked /> Enviar com Enter</label>
+        <label class="check-row"><input type="checkbox" id="submit" name="submit" checked /> <span data-en="Send with Enter">Enviar com Enter</span></label>
       </div>
 
       <div class="mode-section" data-mode="macro">
         <textarea id="macro" name="macro" placeholder="cmd: newTerminal&#10;wait: 600&#10;text: npm test&#10;enter"></textarea>
-        <div class="hint">Um passo por linha: <span class="kbd">keys: Ctrl+T</span> · <span class="kbd">cmd: toggleChat</span> (id do catálogo) · <span class="kbd">text: ...</span> · <span class="kbd">wait: 500</span> · <span class="kbd">enter</span>. Linhas com # são comentários.</div>
+        <div class="hint" data-en="One step per line: &lt;span class=&quot;kbd&quot;&gt;keys: Ctrl+T&lt;/span&gt; · &lt;span class=&quot;kbd&quot;&gt;cmd: toggleChat&lt;/span&gt; (catalog id) · &lt;span class=&quot;kbd&quot;&gt;text: ...&lt;/span&gt; · &lt;span class=&quot;kbd&quot;&gt;wait: 500&lt;/span&gt; · &lt;span class=&quot;kbd&quot;&gt;enter&lt;/span&gt;. Lines starting with # are comments.">Um passo por linha: <span class="kbd">keys: Ctrl+T</span> · <span class="kbd">cmd: toggleChat</span> (id do catálogo) · <span class="kbd">text: ...</span> · <span class="kbd">wait: 500</span> · <span class="kbd">enter</span>. Linhas com # são comentários.</div>
       </div>
 
       <div class="row">
-        <label for="label">Rótulo</label>
-        <input type="text" id="label" name="label" placeholder="(automático)" maxlength="14" />
+        <label for="label" data-en="Label">Rótulo</label>
+        <input type="text" id="label" name="label" placeholder="(automático)" data-en-placeholder="(automatic)" maxlength="14" />
       </div>
-      <label class="check-row"><input type="checkbox" id="focusOrca" name="focusOrca" checked /> Trazer o Orca para frente antes de enviar</label>
-      <label class="check-row"><input type="checkbox" id="mascot" name="mascot" /> Mascote nesta tecla (segura um objeto do comando)</label>
-      <div class="hint">Ex.: Parar = placa de pare e apito · Buscar/Zoom = lupa · Salvar = disquete · Aprovar = placa de ok · Setas = placa com seta · Terminal, Git, Navegador = animação da atividade. Requer o pacote de mascotes (veja a tecla Status). Os mascotes sazonais também aparecem aqui.</div>
-      <div class="btn-row"><button type="button" id="test">Testar</button></div>
+      <label class="check-row"><input type="checkbox" id="focusOrca" name="focusOrca" checked /> <span data-en="Bring Orca to the front before sending">Trazer o Orca para frente antes de enviar</span></label>
+      <label class="check-row"><input type="checkbox" id="mascot" name="mascot" /> <span data-en="Mascot on this key (holds a prop for the command)">Mascote nesta tecla (segura um objeto do comando)</span></label>
+      <div class="hint" data-en="E.g. Stop = stop sign and whistle · Search/Zoom = magnifier · Save = floppy disk · Approve = OK sign · Arrows = arrow sign · Terminal, Git, Browser = the activity's animation. Needs the mascot pack (see the Status key). Seasonal mascots show up here too.">Ex.: Parar = placa de pare e apito · Buscar/Zoom = lupa · Salvar = disquete · Aprovar = placa de ok · Setas = placa com seta · Terminal, Git, Navegador = animação da atividade. Requer o pacote de mascotes (veja a tecla Status). Os mascotes sazonais também aparecem aqui.</div>
+      <div class="btn-row"><button type="button" id="test" data-en="Test">Testar</button></div>
     </form>
   </div>
   <script src="catalog.js"></script>
@@ -71,15 +71,22 @@
     for (const c of list) {
       if (!groups[c.group]) {
         groups[c.group] = document.createElement("optgroup");
-        groups[c.group].label = c.group;
+        groups[c.group].dataset.groupPt = c.group;
+        groups[c.group].dataset.groupEn = c.groupEn || c.group;
         sel.appendChild(groups[c.group]);
       }
       const o = document.createElement("option");
       o.value = c.id;
-      o.textContent = c.label;
+      o.dataset.labelPt = c.label;
+      o.dataset.labelEn = c.labelEn || c.label;
       o.dataset.keys = c.display;
       groups[c.group].appendChild(o);
     }
+    // catalog texts follow the plugin language
+    OrcaPI.onLang((lang) => {
+      for (const g of Object.values(groups)) g.label = lang === "en" ? g.dataset.groupEn : g.dataset.groupPt;
+      for (const o of sel.options) o.textContent = lang === "en" ? o.dataset.labelEn : o.dataset.labelPt;
+    });
     if (!sel.value) sel.value = "toggleChat";
 
     function refresh() {

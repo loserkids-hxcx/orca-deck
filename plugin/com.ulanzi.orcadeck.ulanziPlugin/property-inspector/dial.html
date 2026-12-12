@@ -2,44 +2,44 @@
 <html lang="pt">
 <head>
   <meta charset="utf-8" />
-  <title>Dial do Orca</title>
+  <title data-en="Orca Dial">Dial do Orca</title>
   <link rel="stylesheet" href="pi.css" />
 </head>
 <body>
   <div class="pi-wrap">
     <div class="card">
-      <div class="card-title">Conexão</div>
+      <div class="card-title" data-en="Connection">Conexão</div>
       <div class="status-box" id="conn-status">Conectando…</div>
     </div>
     <form id="pi-form" class="card" onsubmit="return false">
-      <div class="card-title">Dial do Orca</div>
+      <div class="card-title" data-en="Orca dial">Dial do Orca</div>
       <div class="row">
-        <label for="preset">Função</label>
+        <label for="preset" data-en="Function">Função</label>
         <select id="preset" name="preset"></select>
       </div>
       <div class="status-box" id="summary">—</div>
       <div class="mode-section" id="custom">
-        <div class="row"><label for="label">Rótulo</label><input type="text" id="label" name="label" maxlength="13" /></div>
-        <div class="row"><label for="leftKeys">Girar ←</label><input type="text" id="leftKeys" name="leftKeys" /></div>
-        <div class="row"><label for="rightKeys">Girar →</label><input type="text" id="rightKeys" name="rightKeys" /></div>
-        <div class="row"><label for="pushKeys">Apertar</label><input type="text" id="pushKeys" name="pushKeys" /></div>
+        <div class="row"><label for="label" data-en="Label">Rótulo</label><input type="text" id="label" name="label" maxlength="13" /></div>
+        <div class="row"><label for="leftKeys" data-en="Rotate ←">Girar ←</label><input type="text" id="leftKeys" name="leftKeys" /></div>
+        <div class="row"><label for="rightKeys" data-en="Rotate →">Girar →</label><input type="text" id="rightKeys" name="rightKeys" /></div>
+        <div class="row"><label for="pushKeys" data-en="Press">Apertar</label><input type="text" id="pushKeys" name="pushKeys" /></div>
       </div>
-      <div class="hint">Para mostrar cotas no Dial, use a ação <b>Cota de Uso</b> no slot do Dial.</div>
+      <div class="hint" data-en="To show quotas on a dial, put the &lt;b&gt;Usage Quota&lt;/b&gt; action in the dial slot.">Para mostrar cotas no Dial, use a ação <b>Cota de Uso</b> no slot do Dial.</div>
     </form>
   </div>
   <script src="catalog.js"></script>
   <script src="common.js"></script>
   <script>
+    const L = OrcaPI.L;
     const cat = window.ORCA_CATALOG || {};
     const os = OrcaPI.IS_MAC ? "mac" : "win";
     const sel = document.getElementById("preset");
     for (const p of cat.dialPresets || []) {
       const o = document.createElement("option");
       o.value = p.id;
-      o.textContent = p.label;
       sel.appendChild(o);
     }
-    sel.appendChild(Object.assign(document.createElement("option"), { value: "custom", textContent: "Personalizado" }));
+    sel.appendChild(Object.assign(document.createElement("option"), { value: "custom" }));
     ["leftKeys", "rightKeys", "pushKeys"].forEach((id) => OrcaPI.bindCapture(document.getElementById(id)));
 
     function refresh() {
@@ -47,9 +47,16 @@
       const p = (cat.dialPresets || []).find((x) => x.id === id);
       document.getElementById("custom").classList.toggle("on", id === "custom");
       document.getElementById("summary").innerHTML = p
-        ? `← <span class="kbd">${p[os].left}</span> &nbsp; → <span class="kbd">${p[os].right}</span> &nbsp; ● <span class="kbd">${p[os].push}</span> ${p.pushLabel}`
-        : "Defina as teclas abaixo";
+        ? `← <span class="kbd">${p[os].left}</span> &nbsp; → <span class="kbd">${p[os].right}</span> &nbsp; ● <span class="kbd">${p[os].push}</span> ${L(p.pushLabel, p.pushLabelEn || p.pushLabel)}`
+        : L("Defina as teclas abaixo", "Set the keys below");
     }
+    OrcaPI.onLang(() => {
+      for (const o of sel.options) {
+        const p = (cat.dialPresets || []).find((x) => x.id === o.value);
+        o.textContent = p ? L(p.label, p.labelEn || p.label) : L("Personalizado", "Custom");
+      }
+      refresh();
+    });
     sel.addEventListener("change", refresh);
     OrcaPI.init({ onFormFilled: refresh });
     if (!sel.value) sel.value = "worktrees";

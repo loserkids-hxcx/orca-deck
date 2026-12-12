@@ -7,17 +7,19 @@
  *   seasonRegion  "auto"  "auto" | "br" | "us" | "both" (which regional holidays count)
  *   seasonForce   ""      preview a season regardless of the date (season id)
  *   seasonWide    "off"   wide screen (3_2) on holidays: "off" | "parade" | "overlay"
+ *   lang          "auto"  key and panel language: "auto" (follow Ulanzi Studio) | "pt" | "en"
  */
 
 const fs = require("node:fs");
 const path = require("node:path");
 
-const DEFAULTS = { seasonal: false, seasonRegion: "auto", seasonForce: "", seasonWide: "off" };
+const DEFAULTS = { seasonal: false, seasonRegion: "auto", seasonForce: "", seasonWide: "off", lang: "auto" };
 const ALLOWED = {
   seasonal: (v) => v === true || v === false,
   seasonRegion: (v) => ["auto", "br", "us", "both"].includes(v),
   seasonForce: (v) => typeof v === "string" && /^[a-z]{0,20}$/.test(v),
   seasonWide: (v) => ["off", "parade", "overlay"].includes(v),
+  lang: (v) => ["auto", "pt", "en"].includes(v),
 };
 
 class Prefs {

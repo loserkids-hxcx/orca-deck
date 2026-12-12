@@ -4,6 +4,8 @@
  * Animated README previews -> docs/media/*.gif (demo data only).
  *
  *   node scripts/make-readme-media.js           repo media in docs/media (repo-owned art only)
+ *   ... --lang en|pt                            only one language (default: both). English files are
+ *                                               <name>.gif (README.md), Portuguese ones <name>-pt.gif (README.pt-BR.md)
  *   node scripts/make-readme-media.js --local   + previews with the user-imported mascots and the orca.dev
  *                                               aquarium (docs/media/deck-mascots.gif, preview.gif, mascots-*.gif)
  *
@@ -23,6 +25,8 @@ const art = P("plugin/orca-art");
 const { normalizeUsage } = P("plugin/orca-state");
 const { agentMeta } = P("plugin/agents");
 const { drawFx } = P("plugin/mascot-deco");
+const { L, setLang, getLang } = P("plugin/i18n");
+const suffix = () => (getLang() === "pt" ? "-pt" : "");
 
 // ---------------------------------------------------------------- rendering (adaptive palette, unlike the device's fixed one)
 
@@ -144,12 +148,12 @@ function deckKeys(i, by, now) {
     art.usageSvg(by("claude"), -1, { now }),
     art.usageBoardSvg([by("claude"), by("codex"), by("cursor")]),
     art.shortcutSvg({ glyph: "swap", label: "CHAT / TERM", keys: "Ctrl+Shift+F11" }),
-    art.shortcutSvg({ glyph: "stop", label: "INTERROMPER", keys: "Esc" }),
+    art.shortcutSvg({ glyph: "stop", label: L("INTERROMPER", "INTERRUPT"), keys: "Esc" }),
     art.agentSvg({ meta: agentMeta("claude"), surface: "chat" }),
-    art.shortcutSvg({ glyph: "search", label: "BUSCAR", keys: "Ctrl+Shift+F" }),
+    art.shortcutSvg({ glyph: "search", label: L("BUSCAR", "SEARCH"), keys: "Ctrl+Shift+F" }),
     art.shortcutSvg({ glyph: "plus", label: "WORKSPACE", keys: "Ctrl+N" }),
     art.launchSvg(i),
-    art.shortcutSvg({ glyph: "splitV", label: "DIVIDIR", keys: "Ctrl+Shift+D" }),
+    art.shortcutSvg({ glyph: "splitV", label: L("DIVIDIR", "SPLIT"), keys: "Ctrl+Shift+D" }),
     art.shortcutSvg({ glyph: "branch", label: "GIT", keys: "Ctrl+Shift+G" }),
   ];
 }
@@ -166,7 +170,7 @@ function previewKeys(by, now) {
     art.usageSvg(by("gemini"), -1, { now }),
     art.usageBoardSvg([by("claude"), by("codex"), by("cursor")]),
     art.shortcutSvg({ glyph: "swap", label: "CHAT / TERM", keys: "Ctrl+Shift+F11" }),
-    art.shortcutSvg({ glyph: "splitV", label: "DIVIDIR", keys: "Ctrl+Shift+D" }),
+    art.shortcutSvg({ glyph: "splitV", label: L("DIVIDIR", "SPLIT"), keys: "Ctrl+Shift+D" }),
     art.agentSvg({ meta: agentMeta("opencode"), surface: "terminal" }),
     art.agentSvg({ meta: agentMeta("claude"), surface: "chat" }),
     art.agentSvg({ meta: agentMeta("codex"), surface: "terminal" }),
@@ -177,8 +181,9 @@ function writeGif(frames, name, dir = OUT) {
   const out = frames.map((f) => ({ ...render(f.svg), delayCs: f.delayCs }));
   const gif = gifTools.encodeGif(out, out[0].w, out[0].h);
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, `${name}.gif`), gif);
-  console.log(`  ${path.relative(process.cwd(), path.join(dir, `${name}.gif`)) || name}  ${(gif.length / 1024).toFixed(0)} KB`);
+  const file = path.join(dir, `${name}${suffix()}.gif`);
+  fs.writeFileSync(file, gif);
+  console.log(`  ${path.relative(process.cwd(), file) || name}  ${(gif.length / 1024).toFixed(0)} KB`);
 }
 
 const row = (svgs) => {
@@ -212,11 +217,11 @@ function repoMedia(now) {
   writeGif(keyFrames, "keys");
 
   const THEMES = [
-    ["christmas", "snow", "Natal · Christmas"],
-    ["newyear", "fireworks", "Réveillon · New Year"],
+    ["christmas", "snow", L("Natal", "Christmas")],
+    ["newyear", "fireworks", L("Réveillon", "New Year")],
     ["halloween", "bats", "Halloween"],
-    ["valentine", "hearts", "Namorados · Valentine's"],
-    ["junina", "bunting", "Festa Junina"],
+    ["valentine", "hearts", L("Dia dos Namorados", "Valentine's Day")],
+    ["junina", "bunting", L("Festa Junina", "Festa Junina (June festival)")],
     ["stpatrick", "shamrocks", "St. Patrick's Day"],
   ];
   for (const [id, fx, caption] of THEMES) {
@@ -264,13 +269,13 @@ function localMedia(now, dataDir) {
     [null, () => art.usageSvg(by("claude"), -1, { now })],
     [null, () => art.usageBoardSvg([by("claude"), by("codex"), by("cursor")])],
     [kf(mascotState("executing", "Bash")), (p) => art.statusMascotSvg({ phase: "executing", tool: "Bash", agentName: "Claude" }, p)],
-    [btn("search"), (p) => art.mascotKeySvg(p, { label: "BUSCAR", color: art.C.brand })],
-    [btn("save"), (p) => art.mascotKeySvg(p, { label: "SALVAR", color: art.C.brand })],
-    [btn("gear"), (p) => art.mascotKeySvg(p, { label: "CONFIG", color: art.C.brand })],
+    [btn("search"), (p) => art.mascotKeySvg(p, { label: L("BUSCAR", "SEARCH"), color: art.C.brand })],
+    [btn("save"), (p) => art.mascotKeySvg(p, { label: L("SALVAR", "SAVE"), color: art.C.brand })],
+    [btn("gear"), (p) => art.mascotKeySvg(p, { label: L("CONFIG", "SETTINGS"), color: art.C.brand })],
     [btn("plus"), (p) => art.mascotKeySvg(p, { label: "WORKSPACE", color: art.C.brand })],
-    [kf("idle"), (p) => art.mascotKeySvg(p, { label: "ABRIR ORCA", color: art.C.brand })],
+    [kf("idle"), (p) => art.mascotKeySvg(p, { label: L("ABRIR ORCA", "OPEN ORCA"), color: art.C.brand })],
     [btn("branch"), (p) => art.mascotKeySvg(p, { label: "GIT", color: art.C.brand })],
-    [btn("mic"), (p) => art.mascotKeySvg(p, { label: "DITADO", color: art.C.brand })],
+    [btn("mic"), (p) => art.mascotKeySvg(p, { label: L("DITADO", "DICTATE"), color: art.C.brand })],
   ];
   const keysAt = (i) => keys.map(([fr, fn]) => (fr ? fn(frameAt(fr, i * pDelay * 10).png, i) : fn()));
   writeGif(boardFrames(pUris.length, keysAt, (i) => pUris[i], { delayCs: pDelay, scale: 0.55 }), "deck-mascots", out);
@@ -289,21 +294,21 @@ function localMedia(now, dataDir) {
   // 3) mascot examples: everyday states and seasonal outfits
   const labelled = (list) => list.map(([state, label, color, deco]) => [kf(state, deco), label, color]);
   const normal = labelled([
-    [mascotState("thinking"), "PENSANDO", art.C.thinking],
+    [mascotState("thinking"), L("PENSANDO", "THINKING"), art.C.thinking],
     [mascotState("executing", "Bash"), "TERMINAL", art.C.executing],
-    [mascotState("executing", "Edit"), "ESCREVENDO", art.C.executing],
-    [mascotState("executing", "WebSearch"), "NA WEB", art.C.executing],
-    [mascotState("done"), "CONCLUÍDO", art.C.done],
-    ["asleep", "DORMINDO", art.C.dim],
+    [mascotState("executing", "Edit"), L("ESCREVENDO", "WRITING"), art.C.executing],
+    [mascotState("executing", "WebSearch"), L("NA WEB", "ON THE WEB"), art.C.executing],
+    [mascotState("done"), L("CONCLUÍDO", "DONE"), art.C.done],
+    ["asleep", L("DORMINDO", "SLEEPING"), art.C.dim],
   ]);
   const S = (id, state = "idle") => mergeDeco(SEASON_BY_ID[id].deco, null, state);
   const seasonal = labelled([
-    ["idle", "NATAL", "#F43F5E", S("christmas")],
-    ["idle", "RÉVEILLON", "#FBBF24", S("newyear")],
-    ["idle", "PÁSCOA", "#F9A8D4", S("easter")],
-    ["idle", "FESTA JUNINA", "#FB923C", S("junina")],
+    ["idle", L("NATAL", "CHRISTMAS"), "#F43F5E", S("christmas")],
+    ["idle", L("RÉVEILLON", "NEW YEAR"), "#FBBF24", S("newyear")],
+    ["idle", L("PÁSCOA", "EASTER"), "#F9A8D4", S("easter")],
+    ["idle", L("FESTA JUNINA", "JUNE FEST"), "#FB923C", S("junina")],
     ["idle", "HALLOWEEN", "#F97316", S("halloween")],
-    ["idle", "NAMORADOS", "#F43F5E", S("valentine")],
+    ["idle", L("NAMORADOS", "VALENTINE'S"), "#F43F5E", S("valentine")],
   ]);
   for (const [name, list] of [["mascots-everyday", normal], ["mascots-seasonal", seasonal]]) {
     const fr = [];
@@ -315,14 +320,17 @@ function localMedia(now, dataDir) {
 async function main() {
   await initRenderer();
   const now = Date.now();
-  if (process.argv.includes("--local")) {
-    const dataDir = process.platform === "win32"
-      ? path.join(process.env.APPDATA || "", "orca-deck")
-      : path.join(require("node:os").homedir(), "Library", "Application Support", "orca-deck");
+  const li = process.argv.indexOf("--lang");
+  const langs = li > 0 && ["en", "pt"].includes(process.argv[li + 1]) ? [process.argv[li + 1]] : ["en", "pt"];
+  const dataDir = process.platform === "win32"
+    ? path.join(process.env.APPDATA || "", "orca-deck")
+    : path.join(require("node:os").homedir(), "Library", "Application Support", "orca-deck");
+  for (const lang of langs) {
+    setLang(lang);
+    console.log(`== ${lang === "en" ? "English (README.md)" : "Português (README.pt-BR.md)"}`);
     repoMedia(now);
-    return localMedia(now, dataDir);
+    if (process.argv.includes("--local")) localMedia(now, dataDir);
   }
-  repoMedia(now);
 }
 
 main().catch((err) => {
