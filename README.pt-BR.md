@@ -19,6 +19,7 @@ Plugin do **Ulanzi Studio** e predefinições prontas que transformam o **Ulanzi
   - **Needs You** pulsa em verde quando um agente aguarda você. **Toque** aprova uma vez (Enter). **Segure** (1,5 s, ajustável) para *"sim, não perguntar de novo nesta sessão"*.
   - **Frota** mostra contadores de todos os workspaces. Enquanto um agente aguarda, ela vira a tecla vermelha **NEGAR** (Esc).
   - Se o agente estiver em outro workspace, as duas teclas primeiro levam você até ele.
+  - Os agentes de um servidor Orca acessado por SSH também aparecem. O pedido dele é aprovado em um toque enquanto você está nesse workspace (quando ele é o único de lá com agentes); fora disso, um toque leva você até lá.
 - **Cotas de uso** dos **13 provedores** que o Orca acompanha: Claude, Codex, Gemini, OpenCode Go, Kimi, MiniMax, Grok, Antigravity, ZCode, Cursor, Copilot, Muse e DeepSeek.
   - Mostra janelas de sessão, semanal e mensal, buckets, saldo pré-pago e o tempo até a renovação.
   - A borda indica status: **amarela a partir de 75% usado**, **vermelha a partir de 90%**.

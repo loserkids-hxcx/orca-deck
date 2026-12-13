@@ -1,6 +1,6 @@
 {
   "name": "orca-deck",
-  "version": "1.0.1",
+  "version": "1.0.6",
   "private": true,
   "description": "Ulanzi D200X plugin + presets for the Orca IDE: live agent status, approve/deny keys, usage quotas for every Orca provider and Orca shortcuts (Windows & macOS).",
   "license": "MIT",

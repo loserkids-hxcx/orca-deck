@@ -19,6 +19,7 @@ A **Ulanzi Studio** plugin and ready-made presets that turn the **Ulanzi D200X**
   - **Needs You** pulses green while an agent waits for you. **Tap** to approve once (Enter). **Hold** (1.5 s, adjustable) for *"yes, don't ask again this session"*.
   - **Fleet** shows counters for every workspace. While an agent is waiting, it becomes a red **DENY** key (Esc).
   - If the agent is in another workspace, both keys take you to it first.
+  - Agents on an Orca server reached over SSH show up too. Its request is approved in one press while you are on that workspace (when it is the only one there with agents); otherwise a tap takes you there.
 - **Usage quotas** for all **13 providers** Orca tracks: Claude, Codex, Gemini, OpenCode Go, Kimi, MiniMax, Grok, Antigravity, ZCode, Cursor, Copilot, Muse and DeepSeek.
   - Shows session, weekly and monthly windows, buckets, prepaid balance and the time until reset.
   - The border is a status: **yellow from 75 % used**, **red from 90 %**.

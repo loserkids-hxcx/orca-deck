@@ -17,6 +17,10 @@ Internals for contributors and coding agents. Installation steps: [AGENTS.md](..
   - `working` without a tool → **thinking**
   - `blocked` / `waiting` → **needs you**
   - `done` → **done**. It expires after 20 s (`DONE_TTL_MS` in `summarizeWorktrees`), because Orca only leaves *done* on the next prompt.
+- **Paired servers** (`plugin/orca-remote.js`): an Orca server deployed over SSH has its own runtime. The local `worktree.ps` only names it in `hostScope.omittedHostIds` (`runtime:<environment id>`); plain SSH targets are already included. Each one is polled every 3 s with `orca worktree ps --environment <id>`, because the CLI owns the pairing and the tunnel (about 0.5 s per call).
+  - A server never reports an active workspace. When the desktop shows a remote one, no local workspace is `isActive`, so the remote workspace counts as on screen only if it is the single one with agents.
+  - `orca worktree activate --environment` does not move the desktop. `plugin/remote-activate.js` calls `worktree.activate` with `navigation: "clients"` through the client shipped in Orca (run by Orca's own Node, `ELECTRON_RUN_AS_NODE`). That is an internal module: if it changes, `searchJump` types the repo name into "Search everything" (`Mod+K`, Enter) instead. Other clients connected to the same server follow too.
+  - Usage is still the local `accounts.list`: the CLI exposes no rate limits for a server.
 - **Usage:** `accounts.list` → `rateLimits.<provider>` for the 13 providers. Each one has `session`, `weekly`, `fableWeekly`, `monthly`, `buckets`, `prepaidBalance` and `status`.
   - `unavailable` = not connected.
   - Window order mirrors Orca's `getUsageWindowSections`.

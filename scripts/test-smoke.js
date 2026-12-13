@@ -25,6 +25,7 @@ const art = P("plugin/orca-art");
 const { ArtEngine } = P("libs/core/art-engine");
 const { OrcaService } = P("plugin/orca-service");
 const { AGENTS, agentMeta } = P("plugin/agents");
+const { RemoteHosts, remoteHostIds } = P("plugin/orca-remote");
 const gifTools = P("plugin/gif-tools");
 const { MascotPack, VariantRotator, mascotState, thinFrames } = P("plugin/mascots");
 const { petSvgToGif, parsePetSvg, petTimeline } = P("plugin/pet-svg");
@@ -115,6 +116,76 @@ async function main() {
     await assert.rejects(none.launchAgent({ agent: "codex" }), (e) => e.code === "no_active_worktree");
     none.stop();
     assert.ok(AGENTS.length > 30 && agentMeta("opencode").logo === "opencode" && agentMeta("xyz").mono === "XY");
+  });
+
+  await test("paired servers: omitted hosts are read and merged; on-screen request comes first", async () => {
+    const local = (active) => ({
+      worktrees: [{ worktreeId: "l", displayName: "here", isActive: active, agents: [{ state: "blocked", agentType: "claude", stateStartedAt: 1 }] }],
+      hostScope: { omittedHostIds: ["runtime:srv-1", "bogus"] },
+    });
+    const server = (ids) => ({ worktrees: ids.map((id) => ({ worktreeId: id, displayName: id, isActive: false, agents: [{ state: "waiting", agentType: "codex", stateStartedAt: 9 }] })) });
+    assert.deepEqual(remoteHostIds(local(true)), ["srv-1"]);
+
+    const run = async (active, remoteIds) => {
+      const remote = new RemoteHosts({ run: async () => server(remoteIds) });
+      const svc = new OrcaService({ client: { call: async () => local(active) }, remote });
+      svc.wantAgents = remote.wanted = true;
+      await svc.pollAgents();
+      await remote.poll("srv-1");
+      svc.stop();
+      return svc.agents;
+    };
+
+    let s = await run(true, ["r1"]); // the local workspace is on screen
+    assert.equal(s.counts.needs, 2);
+    assert.deepEqual(s.needs.map((a) => [a.worktreeId, a.isActiveWorkspace]), [["l", true], ["r1", false]]);
+    s = await run(false, ["r1"]); // desktop on the server: its only workspace is on screen
+    assert.deepEqual(s.needs.map((a) => [a.worktreeId, a.isActiveWorkspace, a.remote]), [["r1", true, true], ["l", false, false]]);
+    assert.equal(s.activeWorktreeId, "");
+    s = await run(false, ["r1", "r2"]); // two candidates: none is assumed to be on screen
+    assert.ok(s.needs.every((a) => !a.isActiveWorkspace));
+
+    const down = new RemoteHosts({ run: async () => { throw new Error("tunnel down"); } });
+    const svc = new OrcaService({ client: { call: async () => local(true) }, remote: down });
+    svc.wantAgents = down.wanted = true;
+    await svc.pollAgents();
+    await down.poll("srv-1");
+    svc.stop();
+    assert.equal(svc.agents.online, true);
+    assert.equal(svc.agents.counts.needs, 1);
+  });
+
+  await test("jump to a paired server: silent activation, Orca search only as a fallback, never approves", async () => {
+    const { createAction, UUIDS } = P("plugin/actions");
+    const sequences = [];
+    let release;
+    let broken = false;
+    const moved = [];
+    const app = {
+      orca: {
+        agents: { online: true, needs: [], counts: {}, agents: [] },
+        refreshAgentsSoon() {},
+        activateServerWorktree: async (host, id) => { if (broken) throw new Error("x"); moved.push([host, id]); },
+      },
+      sendSequence: (steps) => { sequences.push(steps); return new Promise((r) => { release = r; }); },
+      focusOrca: async () => true,
+      log() {}, toast() {},
+    };
+    const key = createAction(app, { uuid: UUIDS.needs, actionid: "j", key: "0_0", param: {} });
+    const agent = { remote: true, isActiveWorkspace: false, repo: "my-project", workspace: "main", host: "srv", worktreeId: "w9" };
+    await key.jumpTo(agent);
+    assert.deepEqual(moved, [["srv", "w9"]]);
+    assert.equal(sequences.length, 0);
+    broken = true;
+    const first = key.jumpTo(agent);
+    await new Promise((r) => setImmediate(r));
+    await key.jumpTo(agent);
+    release(true);
+    await first;
+    assert.equal(sequences.length, 1);
+    assert.deepEqual(sequences[0].filter((x) => x.op !== "wait").map((x) => x.value), [keymap.commandKeys("searchEverything"), "my-project", "Enter"]);
+    await key.jumpTo({ ...agent, isActiveWorkspace: true });
+    assert.equal(sequences.length, 1);
   });
 
   await test("normalizeUsage: all 13 providers, buckets, prepaid, not-connected", () => {

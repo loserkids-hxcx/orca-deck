@@ -2,6 +2,7 @@
 
 const { EventEmitter } = require("node:events");
 const { OrcaClient } = require("./orca-client");
+const { RemoteHosts, remoteHostIds, activateOnServer } = require("./orca-remote");
 const { summarizeWorktrees, offlineSummary, normalizeUsage, PROVIDER_BY_KEY } = require("./orca-state");
 
 const AGENT_POLL_MS = 1200;
@@ -16,10 +17,13 @@ const USAGE_POLL_MS = 30000;
  * Polling only runs while at least one key needs that data.
  */
 class OrcaService extends EventEmitter {
-  constructor({ logger = () => {}, client = null } = {}) {
+  constructor({ logger = () => {}, client = null, remote = null } = {}) {
     super();
     this.logger = logger;
     this.client = client || new OrcaClient({ logger });
+    this.remote = remote || new RemoteHosts({ logger });
+    this.remote.onChange = () => this._publish();
+    this._localResult = null;
     this.agents = offlineSummary("starting");
     this.usage = normalizeUsage(null);
     this.usageStatus = { online: false, fetchedAt: 0, error: "" };
@@ -40,6 +44,7 @@ class OrcaService extends EventEmitter {
     this.wantUsage = Boolean(usage);
     if (startAgents) this._scheduleAgents(0);
     if (startUsage) this._scheduleUsage(0);
+    this.remote.setWanted(this.wantAgents);
     if (!this.wantAgents) clearTimeout(this._agentTimer);
     if (!this.wantUsage) clearTimeout(this._usageTimer);
   }
@@ -68,15 +73,25 @@ class OrcaService extends EventEmitter {
     let next = AGENT_POLL_MS;
     try {
       const result = await this.client.call("worktree.ps", { limit: 200, includeAgentWait: true }, { timeoutMs: 6000 });
-      this._setAgents(summarizeWorktrees(result));
+      this._localResult = result;
+      this.remote.setHosts(remoteHostIds(result));
+      this._publish();
       if (!this.agents.counts.total) next = AGENT_POLL_IDLE_MS;
       this._lastError = "";
     } catch (err) {
+      this._localResult = null;
       this._setAgents(offlineSummary(err.code || "error"));
       this._logOnce("warn", `Orca agents: ${err.code || ""} ${err.message}`);
       next = OFFLINE_POLL_MS;
     }
     this._scheduleAgents(next);
+  }
+
+  /** Local workspaces plus the ones on paired servers, as one summary. */
+  _publish() {
+    if (!this._localResult) return;
+    const local = this._localResult.worktrees || [];
+    this._setAgents(summarizeWorktrees({ worktrees: [...local, ...this.remote.rows()] }));
   }
 
   _setAgents(summary) {
@@ -113,12 +128,20 @@ class OrcaService extends EventEmitter {
 
   refreshAgentsSoon() {
     this._scheduleAgents(150);
+    this.remote.refreshSoon();
   }
 
   /** Switch Orca to the given worktree (the same thing clicking it in the sidebar does). */
   async activateWorktree(worktreeId) {
     if (!worktreeId) return false;
     await this.client.call("worktree.activate", { worktree: `id:${worktreeId}` }, { timeoutMs: 5000 });
+    this.refreshAgentsSoon();
+    return true;
+  }
+
+  /** Same, for a workspace of a paired server. */
+  async activateServerWorktree(environmentId, worktreeId) {
+    await activateOnServer(environmentId, worktreeId);
     this.refreshAgentsSoon();
     return true;
   }
@@ -153,6 +176,7 @@ class OrcaService extends EventEmitter {
     this._stopped = true;
     clearTimeout(this._agentTimer);
     clearTimeout(this._usageTimer);
+    this.remote.stop();
   }
 }
 

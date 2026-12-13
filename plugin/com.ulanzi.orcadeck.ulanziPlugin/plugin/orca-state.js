@@ -44,6 +44,11 @@ const DONE_TTL_MS = 20000;
 function summarizeWorktrees(result, { now = Date.now(), doneTtlMs = DONE_TTL_MS } = {}) {
   const rows = Array.isArray(result?.worktrees) ? result.worktrees : [];
   const agents = [];
+  // A paired server never says which of its workspaces is on screen. The desktop is on a remote one
+  // when no local workspace is active; it is only certain which when a single one has agents.
+  const onRemote = !rows.some((w) => !w.remoteHost && w.isActive && !w.isArchived);
+  const remoteWithAgents = rows.filter((w) => w.remoteHost && !w.isArchived && w.agents?.length);
+  const shownRemote = onRemote && remoteWithAgents.length === 1 ? remoteWithAgents[0] : null;
   for (const wt of rows) {
     if (wt.isArchived) continue;
     for (const a of Array.isArray(wt.agents) ? wt.agents : []) {
@@ -53,7 +58,10 @@ function summarizeWorktrees(result, { now = Date.now(), doneTtlMs = DONE_TTL_MS 
       agents.push({
         worktreeId: String(wt.worktreeId || ""),
         workspace: String(wt.displayName || wt.repo || "workspace").slice(0, 24),
-        isActiveWorkspace: Boolean(wt.isActive),
+        isActiveWorkspace: wt.remoteHost ? wt === shownRemote : Boolean(wt.isActive),
+        remote: Boolean(wt.remoteHost),
+        repo: String(wt.repo || ""),
+        host: String(wt.remoteHost || ""),
         agentType: String(a.agentType || ""),
         agentName: agentLabel(a.agentType),
         phase,
@@ -74,7 +82,9 @@ function summarizeWorktrees(result, { now = Date.now(), doneTtlMs = DONE_TTL_MS 
     (x.phase === "needs" ? x.since - y.since : y.updatedAt - x.updatedAt);
 
   const sorted = agents.slice().sort(byPriority);
-  const needs = agents.filter((a) => a.phase === "needs").sort((x, y) => x.since - y.since);
+  // The request on screen comes first, then local ones (the most reliable jump), then the oldest.
+  const reach = (a) => (a.isActiveWorkspace ? 2 : a.remote ? 0 : 1);
+  const needs = agents.filter((a) => a.phase === "needs").sort((x, y) => reach(y) - reach(x) || x.since - y.since);
   const activeAgents = sorted.filter((a) => a.isActiveWorkspace);
 
   return {
@@ -84,7 +94,7 @@ function summarizeWorktrees(result, { now = Date.now(), doneTtlMs = DONE_TTL_MS 
     needs,
     primary: sorted[0] || null,
     activePrimary: activeAgents[0] || null,
-    activeWorktreeId: String(rows.find((w) => w.isActive && !w.isArchived)?.worktreeId || ""),
+    activeWorktreeId: String(rows.find((w) => !w.remoteHost && w.isActive && !w.isArchived)?.worktreeId || ""),
     workspaces: rows.filter((w) => !w.isArchived).length,
   };
 }

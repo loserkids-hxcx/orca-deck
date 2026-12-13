@@ -132,6 +132,7 @@ class OrcaAction extends BaseAction {
 
   async jumpTo(agent) {
     if (!agent) return this.app.focusOrca();
+    if (agent.remote) return agent.isActiveWorkspace ? this.app.focusOrca() : this.serverJump(agent);
     try {
       if (!agent.isActiveWorkspace) await this.app.orca.activateWorktree(agent.worktreeId);
     } catch (err) {
@@ -139,6 +140,47 @@ class OrcaAction extends BaseAction {
     }
     return this.app.focusOrca();
   }
+
+  /** Jump to a paired server's workspace: silently, or through Orca's search if that stops working. */
+  async serverJump(agent) {
+    try {
+      await this.app.orca.activateServerWorktree(agent.host, agent.worktreeId);
+      return this.app.focusOrca();
+    } catch (err) {
+      this.app.log("warn", `server jump failed: ${err.code || ""} ${err.message}`);
+      return this.searchJump(agent);
+    }
+  }
+
+  /**
+   * Fallback: a paired server cannot move the desktop by itself (`orca worktree activate` changes nothing on screen), so
+   * do what a person would: Orca's "Search everything", the project name, Enter. It never approves.
+   */
+  async searchJump(agent) {
+    const keys = commandKeys("searchEverything");
+    const name = agent.repo || agent.workspace;
+    // a second tap while the palette is open would type into it again
+    if (!keys || !name || this.app.jumping) return this.app.focusOrca();
+    this.app.jumping = true;
+    try {
+      const ok = await this.app.sendSequence([
+        { op: "keys", value: keys },
+        { op: "wait", value: 800 },
+        { op: "text", value: name },
+        { op: "wait", value: 1000 },
+        { op: "keys", value: "Enter" },
+      ]);
+      this.app.orca.refreshAgentsSoon();
+      return ok;
+    } finally {
+      this.app.jumping = false;
+    }
+  }
+}
+
+/** Part of the GIF cache name: the key label depends on where the request is. */
+function whereTag(agent) {
+  return agent?.isActiveWorkspace ? "a" : agent?.remote ? "r" : "b";
 }
 
 // ---------------------------------------------------------------- 1. Agent status
@@ -268,12 +310,12 @@ class NeedsYouAction extends OrcaAction {
     const v = this.view();
     const mascot = this.mascotFrames(v);
     if (mascot) {
-      const key = !v.online ? "off" : v.count ? `alert-${v.count}-${v.first?.isActiveWorkspace ? "a" : "b"}` : "standby";
+      const key = !v.online ? "off" : v.count ? `alert-${v.count}-${whereTag(v.first)}` : "standby";
       return this.paintGif(mascot.frames.map((fr, i) => ({ svg: art.needsMascotSvg(v, fr.png, i), delayCs: fr.delayCs })), `needs-mascot-${key}-${mascot.name}`);
     }
     this.stopRotation();
     if (v.online && v.count > 0) {
-      return this.paintGif(art.frames((i) => art.needsSvg(v, i), 10, 10), `needs-${v.count}-${v.first?.isActiveWorkspace ? "a" : "b"}`);
+      return this.paintGif(art.frames((i) => art.needsSvg(v, i), 10, 10), `needs-${v.count}-${whereTag(v.first)}`);
     }
     return this.paint(art.needsSvg(v));
   }
@@ -287,6 +329,8 @@ class NeedsYouAction extends OrcaAction {
   async invoke() {
     const v = this.view();
     const mode = this.settings.tapAction || "smart";
+    // states only (no prompts or names): enough to explain what a tap decided
+    this.app.log("info", `approve tap: requests=${v.count} where=${v.first ? (v.first.remote ? "server" : "local") : "-"} onScreen=${Boolean(v.first?.isActiveWorkspace)}`);
     if (!v.count) {
       if (mode === "approve") return this.app.sendKeys("Enter");
       return this.app.focusOrca();
@@ -342,7 +386,7 @@ class FleetAction extends OrcaAction {
     const s = this.app.orca.agents;
     const v = this.denyView();
     if (v) {
-      const tag = `${v.count}-${v.first?.isActiveWorkspace ? "a" : "b"}`;
+      const tag = `${v.count}-${whereTag(v.first)}`;
       if (this.app.mascots?.installed && on(this.settings.mascot, true)) {
         try {
           const b = buttonMascot("stop");

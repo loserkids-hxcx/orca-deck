@@ -225,6 +225,8 @@ if (require.main === module) {
     app.stop();
     process.exit(0);
   };
+  // how the service ended (nothing is logged if it is killed from outside)
+  process.once("exit", (code) => app.log("info", `Service exit (code ${code})`));
   process.once("SIGTERM", shutdown);
   process.once("exit", () => app.wide.restoreAll({ keepSeasonal: true }));
   process.once("SIGINT", shutdown);

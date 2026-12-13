@@ -4,7 +4,7 @@
   "Description": "Live Orca agent status (thinking, executing, needs you), usage quotas for every Orca provider, and Orca shortcuts on the Ulanzi D200X.",
   "Detail": "Control the Orca IDE from a Ulanzi D200X:\n- Agent status: Thinking, Executing (with tool name), Needs You, Done\n- Needs You key that lights up when an agent waits for you (tap: go to / approve, hold: interrupt)\n- Fleet counters for every workspace\n- Usage quotas for all 13 Orca providers (Claude, Codex, Gemini, OpenCode Go, Kimi, MiniMax, Grok, Antigravity, ZCode, Cursor, Copilot, Muse, DeepSeek)\n- 70+ Orca shortcuts with Windows and macOS keymaps, text prompts and macros\n- Open Agent keys: launch Claude, Codex, OpenCode, Gemini and 30+ agents as chat or terminal\n- Dials for worktrees, tabs, panes, changes, history and zoom\nReads the local Orca runtime only; no credentials are stored or sent anywhere.",
   "Icon": "assets/icons/plugin.png",
-  "Version": "1.0.1",
+  "Version": "1.0.6",
   "Category": "Orca",
   "CategoryIcon": "assets/icons/category.png",
   "CodePath": "plugin/app.js",

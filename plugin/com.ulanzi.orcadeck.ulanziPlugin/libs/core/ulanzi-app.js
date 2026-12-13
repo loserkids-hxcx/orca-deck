@@ -134,6 +134,7 @@ class DeckApp {
     });
 
     this.ws.on("close", () => {
+      this.log("warn", "Ulanzi Studio connection closed");
       this.ws = null;
       this._scheduleReconnect();
     });
